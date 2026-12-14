@@ -1,44 +1,65 @@
-# Text Evidence Inspector 0.1.0
+# Text Evidence Inspector 0.2.0
 
-A local research prototype for inspecting UTF-8 plain text. Python 3.9+ is sufficient for the base command-line tool. The desktop interface also needs Tk (check with `python3 -m tkinter`). After extracting the archive, open Terminal in this folder.
+Offline, bilingual (English / Canadian French) desktop application for reviewing a passage for evidence of generation, translation, rewriting or other AI assistance — and for the ordinary features that are often mistaken for such evidence.
 
-    python3 inspector.py
+*Application de bureau hors ligne et bilingue (anglais / français canadien) pour examiner un passage à la recherche d’indices de génération, de traduction, de réécriture ou d’autre assistance par IA — et des caractéristiques ordinaires souvent confondues avec de tels indices. Voir [docs/QUICKSTART.fr-CA.md](docs/QUICKSTART.fr-CA.md).*
 
-Paste text or open a file, then choose Analyze. Leave the key blank for a general inspection. Save current report exports JSON. With a research key, the desktop runs the bundled word-pair test. Input limit is two million UTF-8 bytes. Extract text from PDF or Word separately and retain the original if provenance matters. Extraction can change spaces and ligatures.
+The unit of evidence is a **finding about a specified passage and method**. The tool never produces an overall “percentage written by AI”, a misconduct judgment, or a provider identification inferred from typography. Authorship cannot be determined from its results, and a passage without a detected mark can still be machine-generated.
 
-## Reproduce the demonstration
+## What it inspects
 
-    python3 inspector.py examples/marked.txt --key-file examples/example.key
-    python3 inspector.py examples/control.txt --key-file examples/example.key
-    python3 inspector.py document.txt > report.json
-    python3 -m unittest -v
+| Method | What it reports |
+|---|---|
+| Formatting and invisible characters | Zero-width characters, nonstandard spaces, bidirectional controls, tags, soft hyphens, decomposed accents, mixed-script (lookalike) words — each with context hints such as “French punctuation spacing” or “part of an emoji sequence”. |
+| Disclosure and workflow phrases | English and French statements such as “generated with ChatGPT”, “traduit avec DeepL”, “as an AI language model”, chat role labels — with quotation and negation hints. Runs in both languages whatever the interface language. |
+| Document structure (Word, OpenDocument, Pages, Google Docs) | Body, headers, footers, footnotes, comments and tracked deletions as separate parts; tracked insertions/deletions, comments and their anchors, hidden text, content controls, field codes, revision identifiers, add-ins, application version history, embedded media, and metadata that names an AI tool. |
+| WordPair-HMAC-v1 research key test | Optional keyed watermark test with a one-sided Hoeffding bound (≥ 40 distinct pairs, bound ≤ 0.001). A public demonstration key is bundled for teaching. |
+| SynthID Text (experimental) | Optional local research adapter; not included in the packaged app. |
+| Provider checks (OpenAI, Anthropic, Google) | Shown as **not run** with no score: no production verification is available in this release. |
 
-The two fixtures are synthetic word sequences. Both were generated programmatically. Only the first was generated with the research watermark. This illustrates why an unremarkable result cannot establish human authorship. The public example key is for demonstrations. In the desktop app use the file's contents as the key.
+Inputs: paste, UTF-8 text files, `.docx`, `.odt`, `.pages` (current and ’09 formats), files in a **Google Drive for desktop** folder, and **Google Docs** imported on explicit request (the only network feature). Limit: 2,000,000 bytes of analyzed text.
 
-## Reading the evidence
+Outputs: versioned JSON and self-contained HTML reports (in either language) from the same analysis; by default without any source text. **Clean a copy** produces a sanitized copy plus a change log (invisible/control characters, lookalike letters, unusual spaces, normalization, non-body document parts). It never removes statements about how a text was produced and does not affect statistical watermarks.
 
-The format inventory counts Unicode format controls (category Cf) and nonbreaking spaces U+00A0/U+202F, with up to eight zero-based Unicode code-point offsets per character. These characters occur in ordinary typography, emoji and multilingual writing. French punctuation routinely uses nonbreaking spaces. Phrase matching records up to 20 literal English or French matches and their positions. Check the surrounding passage for quotation, denial or an actual disclosure. Absence of a phrase has no diagnostic meaning. Reports contain matched phrases, offsets and a SHA-256 digest of the analyzed UTF-8 text. GUI paste and file extraction can alter that digest.
+## Install
 
-The research scheme normalizes to NFC, case-folds, extracts runs of Unicode alphanumerics, and classifies each distinct adjacent word pair with HMAC-SHA256. The UTF-8 pair is separated by a null byte and the high bit of the digest determines its class. Only distinct pairs count. Assuming a preselected key independent of the null text and independent fair hash classes, the one-sided Hoeffding upper bound is exp(-2 max(0, hits - n/2)^2/n). We report its base-10 logarithm. A signal requires at least 40 distinct pairs and a bound at or below 0.001. These are prototype design choices. The bound concerns a single prespecified test. Searching keys or passage boundaries invalidates that interpretation. A match with a publicly known key can be deliberately constructed.
+| Platform | Artifact | Status |
+|---|---|---|
+| macOS 11+ on Apple Silicon | `TextEvidenceInspector-0.2.0-macos-arm64.dmg` — open, drag the app to Applications | Built and smoke-tested on macOS 27.2.1; **not yet Developer ID signed or notarized** (Gatekeeper: right-click › Open the first time) |
+| Windows 11 x64 | `TextEvidenceInspector-0.2.0-windows-x64-setup.exe` — per-user install, no administrator rights | Recipe and CI job provided; **not yet built or verified** (see [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)) |
 
-## Optional Google SynthID Text research mode (command line)
+No Python, terminal, account or internet connection is needed to use the packaged app.
 
-Use a separate Python environment compatible with the upstream synthid-text package. Install the upstream notebook extras (`python -m pip install 'synthid-text[notebook]'`). Use a trusted local generation configuration and the exact tokenizer used to generate the output. Place the tokenizer's save_pretrained directory at bundle/tokenizer and the generator's SynthID constructor parameters in bundle/watermark.json. Required parameters for the referenced single-key configuration include ngram_len, key, depth, context_history_size and skip_first_ngram_calls. The adapter selects CPU. Keep the key file private. Exclude the prompt from the passage.
+## Run from source
 
-    python inspector.py completion.txt --synthid-bundle ./bundle
+Python 3.9+ with Tk 8.6 (python.org installers include it; Homebrew needs `python-tk`). No third-party packages are required.
 
-This adapter uses the upstream frequentist detector. The single-test threshold is 0.001. Retokenizing decoded text may change token IDs. Validate the token round trip and run known positive and negative completions from your generator before interpreting results. The adapter is experimental and has not been run end to end against a matching SynthID generator here. It does not cover speculative dual-key generation. The base app makes no calls to commercial verification services.
+```bash
+python3 inspector.py                 # desktop app (or: python3 -m textevidence)
+python3 inspector.py file.txt        # 0.1.0-compatible JSON on stdout
+python3 inspector.py report.docx --format html --lang fr-CA -o report.html
+python3 -m unittest -v               # 76 tests; TEI_GUI_TESTS=1 also drives the real window
+```
 
-## Scope of conclusions
+See [docs/CLI.md](docs/CLI.md) for every option, including `--clean` and `--gdoc`.
 
-Short, quoted, translated, edited or mixed-source passages can make a watermark hard to interpret. A positive result pertains to the tested scheme, key and passage. The tool cannot identify who used AI, how much of a passage was edited, or which person wrote it. With student or employee work, a passage-level result alone cannot establish misconduct. No authorship probability or empirically validated accuracy rate is available.
+## Build
 
-## Provider documentation checked December 14, 2026
+* macOS: `packaging/macos/build.sh` (python.org Python 3.12, PyInstaller 6.22.3; optional `TEI_CODESIGN_IDENTITY`).
+* Windows: `packaging\windows\build.ps1` then `packaging\windows\smoke.ps1` (Python 3.12 x64, Inno Setup 6; optional `TEI_SIGN_CERT_SHA1`).
+* CI: `.github/workflows/build.yml` builds both natively and runs the installed-app self-test. It never publishes a release.
 
-- OpenAI production scope and detector access: https://openai.com/index/eu-text-provenance/
-- OpenAI research implementation: https://github.com/openai/textgrain
-- Anthropic detector access: https://www.anthropic.com/news/claude-text-watermark
-- DeepMind single-key reference and upstream installation instructions: https://github.com/google-deepmind/synthid-text
+## Documentation
+
+* Quick start: [English](docs/QUICKSTART.en.md) · [Français](docs/QUICKSTART.fr-CA.md)
+* [Command-line guide / Guide de la ligne de commande](docs/CLI.md)
+* [Google Docs setup / Configuration de Google Docs](docs/GOOGLE_DOCS_SETUP.md)
+* [Design decisions](docs/DECISIONS.md) · [Release notes](docs/RELEASE_NOTES.md) · [Acceptance ledger](docs/ACCEPTANCE.md)
+* Reference: [marker catalogue](docs/TextEvidenceInspector_Marker_Catalogue.md), [implementation handoff](docs/TextEvidenceInspector_Claude_Handoff.md)
+
+## Privacy
+
+The base application works fully offline: no telemetry, no update checks, no model downloads, no document history. Only the interface language is saved as a preference. Keys are never stored, logged or exported. Google Docs import contacts Google only after confirmation, keeps the access token in memory and records the download in the report. Secure erasure from system memory is not promised.
 
 ## License
 

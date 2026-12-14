@@ -42,8 +42,9 @@ def initial_locale(explicit: Optional[str]) -> str:
 
 
 class App:
-    def __init__(self, root: tk.Tk, locale: Optional[str] = None):
+    def __init__(self, root: tk.Tk, locale: Optional[str] = None, persist_prefs: bool = True):
         self.root = root
+        self.persist_prefs = persist_prefs
         self.t = Translator(initial_locale(locale))
         self.session = Session()
         self.results: "queue.Queue[Tuple[int, object]]" = queue.Queue()
@@ -361,7 +362,8 @@ class App:
         if locale not in LOCALES or locale == self.t.locale:
             return
         self.t = Translator(locale)
-        prefs.save_locale(locale)
+        if self.persist_prefs:
+            prefs.save_locale(locale)
         self.refresh_language()
 
     def refresh_language(self) -> None:

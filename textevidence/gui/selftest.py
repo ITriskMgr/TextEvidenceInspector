@@ -42,7 +42,7 @@ def run_self_test(out_dir: str, lang: Optional[str] = None) -> int:
     messagebox.askyesnocancel = lambda *a, **k: False
 
     root = tk.Tk()
-    app = App(root, lang or "en")
+    app = App(root, lang, persist_prefs=False)
     start_locale = app.t.locale
 
     def check(name, ok, detail=""):
@@ -196,6 +196,7 @@ def run_self_test(out_dir: str, lang: Optional[str] = None) -> int:
     }
     (out / "selftest-result.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n",
                                              encoding="utf-8")
-    print(("PASS" if passed else "FAIL") + f" {sum(c['passed'] for c in checks)}/{len(checks)} -> "
-          f"{out / 'selftest-result.json'}")
+    if sys.stdout is not None:  # windowed Windows executables have no console
+        print(("PASS" if passed else "FAIL") + f" {sum(c['passed'] for c in checks)}/{len(checks)} -> "
+              f"{out / 'selftest-result.json'}")
     return 0 if passed else 1
