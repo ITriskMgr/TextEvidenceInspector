@@ -1,0 +1,42 @@
+TEXT EVIDENCE INSPECTOR — QUICK START
+
+Everything runs on this computer. The text you inspect is not sent anywhere, except when you explicitly choose Import from Google Docs.
+
+1. ADD A PASSAGE
+• Paste: copy text from anywhere, then choose Paste (or type directly in the Passage box).
+• Open text…: UTF-8 text files (.txt, .md) and documents: Word (.docx), OpenDocument (.odt), Apple Pages (.pages).
+• Google Drive…: opens the file chooser in your Google Drive folder (requires Google Drive for desktop). Drive files open like any local file.
+• Google Docs…: imports a native Google Docs document by link. This is the only feature that uses the network; it asks for confirmation and a Google sign-in first (one-time setup: see docs/GOOGLE_DOCS_SETUP.md).
+• Try example: synthetic samples, including a Word document with comments and tracked changes.
+Limit: 2,000,000 bytes of text.
+
+2. ANALYZE
+Choose Analyze text. The formatting inventory, the disclosure phrase search (English and French) and, for documents, the structure inspection always run. A research key is optional: enter it to run the WordPair-HMAC-v1 test. The public demonstration key is for teaching; anyone can construct text that matches it. The key itself is never saved or exported.
+
+If you edit the passage or change a setting, results become “out of date”: highlighting and export are disabled until you analyze again.
+
+3. INSPECT
+• Findings: grouped by method. Select an observation to read its explanation, context hints and alternative explanations; the exact occurrence is highlighted in the passage. Arrow keys move between rows.
+• Characters: invisible and unusual characters by code point.
+• Document: parts (body, headers, footnotes, comments, tracked deletions…) and metadata. In the passage, text outside the document body has a grey background.
+• Coverage: which tests ran, were not run, or were unavailable. “Insufficient input” is different from “Detection threshold not reached”. Provider checks (OpenAI, Anthropic, Google) are not available in this release and have no score.
+• Summary: an overview with the interpretation rules.
+
+4. EXPORT
+Export JSON… or Export HTML… saves the current result. You will be asked whether to include source excerpts, the file name and the names of people found in the document. By default reports contain counts, positions, hashes and method details only. Even hashes can identify a document.
+
+5. CLEAN A COPY
+Clean a copy… produces a sanitized copy plus a log: invisible and control characters used to hide or smuggle text, lookalike letters, unusual spaces, Unicode normalization and, for documents, non-body parts. The original is never modified. Statements about how a text was produced are never removed and statistical watermarks are not affected.
+
+HOW TO READ RESULTS
+• Authorship cannot be determined from these results.
+• A passage without a detected mark can still be machine-generated.
+• Nonbreaking spaces are normal French typography, not AI evidence.
+• A disclosure phrase may be a quotation, a denial or an example: read it in context.
+• Each finding concerns the stated passage and method only. No overall percentage, misconduct judgment or provider identification is produced.
+
+LANGUAGE
+Use the English / Français selector at the top right or the Language menu. Switching keeps the passage and results; numbers, offsets and hashes are unchanged.
+
+KEYBOARD
+⌘/Ctrl+O open · ⌘/Ctrl+Shift+O Google Drive · ⌘/Ctrl+Return analyze · Esc cancel · ⌘/Ctrl+E export JSON · ⌘/Ctrl+Shift+E export HTML · ⌘/Ctrl+K clean a copy · ⌘/Ctrl+1…5 tabs · Ctrl+Tab leaves the passage editor · F1 this guide.
