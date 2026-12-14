@@ -1,0 +1,20 @@
+# Archive source d'origine (contenu extrait à la racine)
+TextEvidenceInspector.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Rapports et bundles locaux (peuvent contenir des textes ou des clés)
+report*.json
+bundle/
+
+# OS / éditeurs
+.DS_Store
+.idea/
+.vscode/
