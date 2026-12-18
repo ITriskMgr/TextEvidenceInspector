@@ -15,7 +15,7 @@ jobs:
   tests:
     strategy:
       matrix:
-        os: [macos-14, windows-latest, ubuntu-latest]
+        os: [macos-latest, windows-latest, ubuntu-latest]   # macos-latest is Apple Silicon; macos-14 was retired
         python: ["3.9", "3.12"]
     runs-on: ${{ matrix.os }}
     steps:
@@ -27,7 +27,7 @@ jobs:
 
   macos-arm64:
     needs: tests
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
