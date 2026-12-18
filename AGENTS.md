@@ -1,6 +1,6 @@
 # Text Evidence Inspector — agent rules
 
-Read docs/HANDOFF_OPENCODE.md first (state, architecture, commands, open work),
+Read HANDOFF_OPENCODE.md first (state, architecture, commands, open work),
 then docs/DECISIONS.md and the spec docs/TextEvidenceInspector_Claude_Handoff.md.
 
 - Public Apache-2.0 repo: never commit keys, input texts, real reports, OAuth clients or tokens.

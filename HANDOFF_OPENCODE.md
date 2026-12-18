@@ -2,7 +2,7 @@
 
 *Prepared 2026-12-16 from the state of branch `desktop-release` at commit `78b36f1`. It covers the project, the code, how to build and verify it, the rules you must keep, and the remaining work. Every command result quoted here was run on that date unless a different date is given.*
 
-> **Read this first.** This file replaces the Claude Code session as the working context for the project. The original requirements spec is [`docs/TextEvidenceInspector_Claude_Handoff.md`](TextEvidenceInspector_Claude_Handoff.md). It is the contract the 0.2.0 work was built against. Do not overwrite it. This document is the *state report* that goes with it.
+> **Read this first.** This file replaces the Claude Code session as the working context for the project. The original requirements spec is [`docs/TextEvidenceInspector_Claude_Handoff.md`](docs/TextEvidenceInspector_Claude_Handoff.md). It is the contract the 0.2.0 work was built against. Do not overwrite it. This document is the *state report* that goes with it.
 
 ---
 
@@ -157,7 +157,7 @@ Every edit of the passage or any analysis setting bumps `Session.generation`. A 
 ### 4.5 Two report formats (DECISIONS D4)
 
 * **Legacy JSON** (0.1.0, `"version": "0.1.0"`): produced when a `.txt` file is given without any new option. It must stay **byte-identical**; it is pinned by `tests/golden/*.json` and `tests/test_legacy_cli.py`. Errors: `Inspection failed: …` on stderr, exit 2.
-* **Desktop report** `schema: text-evidence-inspector.report`, `schema_version: 1.0`. Top-level keys: `schema, schema_version, application, analysis_id, generated_at, input, settings, methods, findings, document_metadata, limitations, excerpts_included`. `input` includes `analyzed_text_sha256`, `original_file_sha256` (kept separate and never substituted for each other), `digest_scope`, `offset_convention` (zero-based code points, end exclusive), `byte_order_mark`, `line_endings`, `storage`, `network_used`, `document_parts`. Full field guide: [`docs/CLI.md`](CLI.md).
+* **Desktop report** `schema: text-evidence-inspector.report`, `schema_version: 1.0`. Top-level keys: `schema, schema_version, application, analysis_id, generated_at, input, settings, methods, findings, document_metadata, limitations, excerpts_included`. `input` includes `analyzed_text_sha256`, `original_file_sha256` (kept separate and never substituted for each other), `digest_scope`, `offset_convention` (zero-based code points, end exclusive), `byte_order_mark`, `line_endings`, `storage`, `network_used`, `document_parts`. Full field guide: [`docs/CLI.md`](docs/CLI.md).
 
 ### 4.6 CLI routing (cli.py)
 
@@ -302,7 +302,7 @@ Invariants to preserve whenever you change code:
 
 ## 8. Remaining work (prioritised)
 
-Taken from the open and blocked rows of [`docs/ACCEPTANCE.md`](ACCEPTANCE.md), plus the issues above. "Owner" means explicit owner approval is needed before acting.
+Taken from the open and blocked rows of [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md), plus the issues above. "Owner" means explicit owner approval is needed before acting.
 
 | # | Task | How | Needs |
 |---|---|---|---|
@@ -316,7 +316,7 @@ Taken from the open and blocked rows of [`docs/ACCEPTANCE.md`](ACCEPTANCE.md), p
 | 8 | Developer ID signing + hardened runtime | `TEI_CODESIGN_IDENTITY="Developer ID Application: …" packaging/macos/build.sh` | **Owner** |
 | 9 | Notarization + stapling; Gatekeeper `spctl --assess` | `TEI_NOTARIZE=1 TEI_NOTARY_PROFILE=<profile>` plus step 8 | **Owner** + notarytool profile |
 | 10 | Authenticode signing (Windows) | `TEI_SIGN_CERT_SHA1=<thumbprint>` with `build.ps1`, or CI secrets | **Owner** + certificate |
-| 11 | Google Docs import end to end | Owner creates an OAuth *Desktop app* client ([`docs/GOOGLE_DOCS_SETUP.md`](GOOGLE_DOCS_SETUP.md)); import a test doc; record the result | Owner (Google account) |
+| 11 | Google Docs import end to end | Owner creates an OAuth *Desktop app* client ([`docs/GOOGLE_DOCS_SETUP.md`](docs/GOOGLE_DOCS_SETUP.md)); import a test doc; record the result | Owner (Google account) |
 | 12 | SynthID adapter end to end | Matching generator, tokenizer and `synthid_text` env. Verify a marked, an unmarked and a mismatched config; pin versions. Until then it stays labelled **experimental** | Research environment |
 | 13 | French copy review | Owner reviews `textevidence/locales/fr-CA.json`, `data/help/fr-CA.txt`, `docs/*.fr-CA.md` | Owner |
 | 13b | PDF extraction on more producers | Run `tei FILE.pdf --format json` on PDFs from Word, Acrobat, InDesign and OCR software; compare the word sequence with the visible page and record counts only in the ledger (LaTeX, Ghostscript, Quartz and Chrome are covered, DECISIONS D7) | — |
@@ -332,23 +332,23 @@ The ledger convention to keep: "pass" only for checks actually executed, with ev
 
 | Doc | Purpose |
 |---|---|
-| [`README.md`](../README.md) | Overview, install table, run from source, build, privacy |
-| [`docs/QUICKSTART.en.md`](QUICKSTART.en.md) / [`docs/QUICKSTART.fr-CA.md`](QUICKSTART.fr-CA.md) | End-user quick starts |
-| [`docs/CLI.md`](CLI.md) | Every CLI option, legacy vs new format, JSON field guide (bilingual) |
-| [`docs/GOOGLE_DOCS_SETUP.md`](GOOGLE_DOCS_SETUP.md) | OAuth client setup for Google Docs import (bilingual) |
-| [`docs/DECISIONS.md`](DECISIONS.md) | D1 toolkit/accessibility, D2 owner scope extensions, D3 cleaner boundary, D4 report formats, D5 digests/offsets, D6 packaging |
-| [`docs/ACCEPTANCE.md`](ACCEPTANCE.md) | Acceptance ledger. Update it with every verified check |
-| [`docs/RELEASE_NOTES.md`](RELEASE_NOTES.md) | 0.2.0 notes (in preparation) |
-| [`docs/TextEvidenceInspector_Claude_Handoff.md`](TextEvidenceInspector_Claude_Handoff.md) | **Original requirements spec** for 0.2.0 (sections 1–8 with acceptance criteria) |
-| [`docs/TextEvidenceInspector_Claude_Launch.md`](TextEvidenceInspector_Claude_Launch.md) | The launch prompt originally used. Historical |
-| [`docs/TextEvidenceInspector_Marker_Catalogue.md`](TextEvidenceInspector_Marker_Catalogue.md) | Reference catalogue of evidence markers; findings cite its entry numbers through `catalogue_refs` |
+| [`README.md`](README.md) | Overview, install table, run from source, build, privacy |
+| [`docs/QUICKSTART.en.md`](docs/QUICKSTART.en.md) / [`docs/QUICKSTART.fr-CA.md`](docs/QUICKSTART.fr-CA.md) | End-user quick starts |
+| [`docs/CLI.md`](docs/CLI.md) | Every CLI option, legacy vs new format, JSON field guide (bilingual) |
+| [`docs/GOOGLE_DOCS_SETUP.md`](docs/GOOGLE_DOCS_SETUP.md) | OAuth client setup for Google Docs import (bilingual) |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | D1 toolkit/accessibility, D2 owner scope extensions, D3 cleaner boundary, D4 report formats, D5 digests/offsets, D6 packaging |
+| [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md) | Acceptance ledger. Update it with every verified check |
+| [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md) | 0.2.0 notes (in preparation) |
+| [`docs/TextEvidenceInspector_Claude_Handoff.md`](docs/TextEvidenceInspector_Claude_Handoff.md) | **Original requirements spec** for 0.2.0 (sections 1–8 with acceptance criteria) |
+| [`docs/TextEvidenceInspector_Claude_Launch.md`](docs/TextEvidenceInspector_Claude_Launch.md) | The launch prompt originally used. Historical |
+| [`docs/TextEvidenceInspector_Marker_Catalogue.md`](docs/TextEvidenceInspector_Marker_Catalogue.md) | Reference catalogue of evidence markers; findings cite its entry numbers through `catalogue_refs` |
 | `docs/evidence/0.2.0-macos/` | Installed-app self-test JSONs, manifest, checksum for the existing DMG |
 
 ---
 
 ## 10. How OpenCode loads this
 
-OpenCode loads `AGENTS.md` from the project root at startup. It does **not** read files in `docs/` unless they are listed. This repo now has a short root [`AGENTS.md`](../AGENTS.md): the core rules, plus a pointer telling the agent to read this document first. Keep it short and keep it in step with §1 and §6 when rules change.
+OpenCode loads `AGENTS.md` from the project root at startup. It does **not** read files in `docs/` unless they are listed. This repo now has a short root [`AGENTS.md`](AGENTS.md): the core rules, plus a pointer telling the agent to read this document first. Keep it short and keep it in step with §1 and §6 when rules change.
 
 Not used, on purpose: listing this file in `opencode.json` under `"instructions"` would inject the whole document into every session.
 
