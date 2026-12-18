@@ -4,7 +4,7 @@ Tout se déroule sur cet ordinateur. Le texte examiné n’est transmis nulle pa
 
 1. AJOUTER UN PASSAGE
 • Coller : copiez un texte, puis choisissez Coller (ou tapez directement dans la zone Passage).
-• Ouvrir un texte… : fichiers texte UTF-8 (.txt, .md) et documents Word (.docx), OpenDocument (.odt) et Apple Pages (.pages).
+• Ouvrir un texte… : fichiers texte UTF-8 (.txt, .md) et documents Word (.docx), OpenDocument (.odt), Apple Pages (.pages) et PDF (.pdf, couche de texte seulement; aucune reconnaissance optique).
 • Google Drive… : ouvre le sélecteur de fichiers dans votre dossier Google Drive (nécessite Google Drive pour ordinateur). Les fichiers Drive s’ouvrent comme n’importe quel fichier local.
 • Google Docs… : importe un document Google Docs natif à partir de son lien. C’est la seule fonction qui utilise le réseau; elle demande d’abord une confirmation et une connexion Google (configuration initiale : voir docs/GOOGLE_DOCS_SETUP.md).
 • Essayer un exemple : échantillons synthétiques, dont un document Word avec commentaires et modifications suivies.

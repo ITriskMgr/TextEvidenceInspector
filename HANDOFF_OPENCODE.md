@@ -35,7 +35,7 @@ Items 1–3 and 6–8 come from the owner or the spec. The spec §7 and the laun
 5. **Attribution** (recommended). The earlier commits carry a Claude co-author trailer. Don't continue it; use OpenCode's own convention or none, as the owner prefers.
 6. **Fixed product boundary (DECISIONS D3).** The "Clean a copy" feature must **never** remove or reword disclosure statements ("generated with ChatGPT"…), assistant self-references or other statements about how a text was produced. It must never try to defeat statistical watermarks. Requests to extend the cleaner in that direction should be declined. This is an evidence tool, not a concealment tool.
 7. **Evidence wording.** Never emit an overall "percentage written by AI", a misconduct judgment, or a provider identification inferred from typography. Provider checks (OpenAI, Anthropic, Google) stay `untested` with **no score** until a real production verification exists.
-8. **Scope extensions approved by the owner (DECISIONS D2):** direct `.docx`/`.odt`/`.pages` support, Google Drive for desktop folders, Google Docs import (the only network feature, on explicit request). **Still out of scope:** PDF and OCR.
+8. **Scope extensions approved by the owner (DECISIONS D2):** direct `.docx`/`.odt`/`.pages` support, Google Drive for desktop folders, Google Docs import (the only network feature, on explicit request). PDF text layer added on 2026-12-17 (DECISIONS D7). **Still out of scope:** OCR and decrypting encrypted PDFs.
 
 ### 1.2 Bilingual requirement
 
@@ -98,13 +98,14 @@ textevidence/
   resources.py               bundled resources resolved relative to the package (never CWD); config_dir()
   export.py                  atomic_write_text (temp file in target dir + rename)
   gdrive.py                  Google Drive for desktop folder detection (no network)
-  locales/en.json, fr-CA.json   525 message IDs each
+  locales/en.json, fr-CA.json   565 message IDs each
   data/examples/             bundled examples (marked, control, mixed, example.key, structure_sample.docx)
   data/help/en.txt, fr-CA.txt   offline help
   documents/
     __init__.py              Extraction/Part/StructureItem/MetadataField, detect_format, extract, safe_xml
     ooxml.py                 .docx: parts, tracked changes, comments, hidden text, content controls, fields, metadata
     odf.py                   .odt equivalent
+    pdf.py                   .pdf text layer: xref/object streams, filters, fonts and ToUnicode, glyph-position spacing, hidden text, annotations, forms, attachments, JS, signatures (DECISIONS D7)
     pages.py                 .pages (current IWA) and Pages '09 XML
     iwa.py                   minimal Snappy + protobuf reader for IWA
     aiterms.py               patterns flagging metadata that names an AI tool
@@ -115,7 +116,7 @@ textevidence/
     state.py                 toolkit-independent Session: origin, dirty flag, GENERATION counter, stale results
     textindex.py             code-point offset → Tk index ("{line}.0 + {col} chars")
     selftest.py              automated real-window smoke test (hidden --self-test DIR [--lang])
-tests/                       unittest suite (see §6), golden/ (legacy CLI goldens), fixtures/ (docx/odt/pages)
+tests/                       unittest suite (see §6), golden/ (legacy CLI goldens), fixtures/ (docx/odt/pages); PDFs are built in code by tests/pdfbuild.py
 tools/                       check_catalogs.py, make_fixtures.py, escape_invisibles.py, catalog_additions.py (provenance only)
 packaging/                   PyInstaller spec, entry.py, macOS build.sh, Windows build.ps1/installer.iss/smoke.ps1
 .github/workflows/build.yml  tests matrix + native macOS/Windows builds + installed-app smoke
@@ -264,6 +265,7 @@ powershell -ExecutionPolicy Bypass -File packaging\windows\smoke.ps1 -Setup pack
 | `tests/test_legacy_cli.py` | Byte-identical legacy output against 4 goldens; error prefix and exit 2 |
 | `tests/test_inputs.py` | 2,000,000 bytes accepted, +1 rejected; malformed UTF-8, BOM, CRLF, non-ASCII paths, empty input, read failure |
 | `tests/test_documents.py` | docx parts and structure, comment disclosure attributed to the comments part, odt, Pages IWA, Snappy copy ops, rejection of DTDs and bad packages, no duplicated `mc:Fallback` text |
+| `tests/test_pdf.py` | PDF text: spacing and line breaks, WinAnsi/Differences/glyph names, Type0 + ToUnicode (surrogates, ligatures, unmapped glyphs), form XObjects and inline images, invisible/transparent/white/tiny/off-page spans, annotations as comments part, form fields, attachments, JavaScript, signatures, layers, object + xref streams with predictor, incremental update, damaged xref, encrypted/invalid/no-text refusals, cycles, decompression bomb, locale strings for every PDF code |
 | `tests/test_reports.py` | JSON contract, excerpts and personal data only on opt-in, HTML escaping and self-containment, locale changes presentation but not numbers, failed atomic write leaves nothing |
 | `tests/test_clean.py` | Removes smuggling characters but keeps legitimate uses, never removes disclosures, log records changes and scope, NFC and line endings, document body only |
 | `tests/test_i18n.py` | Catalog parity, placeholders and usage; glossary terms from the spec; plurals and numbers; locale detection fallback |
@@ -317,6 +319,9 @@ Taken from the open and blocked rows of [`docs/ACCEPTANCE.md`](ACCEPTANCE.md), p
 | 11 | Google Docs import end to end | Owner creates an OAuth *Desktop app* client ([`docs/GOOGLE_DOCS_SETUP.md`](GOOGLE_DOCS_SETUP.md)); import a test doc; record the result | Owner (Google account) |
 | 12 | SynthID adapter end to end | Matching generator, tokenizer and `synthid_text` env. Verify a marked, an unmarked and a mismatched config; pin versions. Until then it stays labelled **experimental** | Research environment |
 | 13 | French copy review | Owner reviews `textevidence/locales/fr-CA.json`, `data/help/fr-CA.txt`, `docs/*.fr-CA.md` | Owner |
+| 13b | PDF extraction on more producers | Run `tei FILE.pdf --format json` on PDFs from Word, Acrobat, InDesign and OCR software; compare the word sequence with the visible page and record counts only in the ledger (LaTeX, Ghostscript, Quartz and Chrome are covered, DECISIONS D7) | — |
+| 13c | PDF: open files off the UI thread | `App.open_path` extracts on the Tk thread (as for .docx). A very large PDF can freeze the window for up to about 4 s (text-limit refusal) and, for a hostile file, up to about 11 s (operator limit). Move `inputs.load_file` to a worker thread with a busy indicator | — |
+| 13d | PDF: right-to-left order and CJK collections | Visual-to-logical reordering for Hebrew/Arabic lines; optional Adobe-Japan1/Korea1 CID-to-Unicode tables. Both are reported as limitations today | Owner decision (size of tables) |
 | 14 | Release 0.2.0 | Only after the steps above and owner sign-off: finalise `docs/RELEASE_NOTES.md`, tag, release | **Owner** |
 
 The ledger convention to keep: "pass" only for checks actually executed, with evidence paths. Distinguish *built*, *smoke-tested*, *signed*, and *ready for public distribution*.

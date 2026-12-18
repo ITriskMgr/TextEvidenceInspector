@@ -10,7 +10,7 @@ L’application démarre dans la langue du système (français ou anglais) et re
 
 ## 2. Ajouter un passage
 * **Coller** — ou tapez directement dans la zone Passage.
-* **Ouvrir un texte…** — `.txt`/`.md` (UTF-8), Word `.docx`, OpenDocument `.odt`, Apple Pages `.pages`.
+* **Ouvrir un texte…** — `.txt`/`.md` (UTF-8), Word `.docx`, OpenDocument `.odt`, Apple Pages `.pages`, PDF `.pdf` (couche de texte seulement : une numérisation sans texte n’est pas lue, et un PDF chiffré doit d’abord être déverrouillé).
 * **Google Drive…** — ouvre le sélecteur dans votre dossier Google Drive (installez d’abord Google Drive pour ordinateur).
 * **Google Docs…** — importe un document Google Docs natif à partir de son lien, après une connexion Google. Configuration initiale : [GOOGLE_DOCS_SETUP.md](GOOGLE_DOCS_SETUP.md).
 * **Essayer un exemple** — échantillons synthétiques, dont un fichier Word avec commentaires et modifications suivies.

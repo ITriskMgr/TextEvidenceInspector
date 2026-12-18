@@ -22,7 +22,9 @@ CONTEXT = 40
 TECHNICAL_METADATA = {"Application", "AppVersion", "TotalTime", "Template", "DocSecurity", "Pages",
                       "Words", "Characters", "Lines", "Paragraphs", "revision", "generator",
                       "editing-cycles", "editing-duration", "creation-date", "date", "created",
-                      "modified", "fileFormatVersion"}
+                      "modified", "fileFormatVersion",
+                      # PDF: file facts and the Info dictionary's application and date fields
+                      "pdf_version", "page_count", "Producer", "Creator", "CreationDate", "ModDate"}
 
 DIGEST_SCOPE = ("UTF-8 encoding of the analyzed text exactly as analyzed, including any byte order "
                 "mark and the original line endings")
@@ -241,7 +243,7 @@ def render_html(result: AnalysisResult, t: Translator, include_excerpts: bool = 
         w("</table></div>")
 
     w(f"<h2>{e(t('report.section.limitations'))}</h2><ul>")
-    for i in range(1, 6):
+    for i in range(1, 5 if doc is not None else 6):
         w(f"<li>{e(t(f'report.limitations.{i}'))}</li>")
     if doc is not None:
         for code in doc.limitations:

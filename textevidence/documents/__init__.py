@@ -1,8 +1,8 @@
 """Text and structure extraction from word-processing documents (offline, stdlib only).
 
 Supported: Word (.docx, .docm, .dotx), OpenDocument text (.odt, .ott), Apple Pages
-(.pages, both the current IWA format and Pages '09 XML), and Google Docs
-exported as .docx by gdocs.py.
+(.pages, both the current IWA format and Pages '09 XML), PDF (text layer only,
+see pdf.py), and Google Docs exported as .docx by gdocs.py.
 
 The analyzed text is assembled from document parts in a fixed order (body,
 headers, footers, footnotes, endnotes, comments, tracked deletions). Every part
@@ -22,7 +22,7 @@ MAX_MEMBER_BYTES = 60 * 1024 * 1024
 MAX_MEMBERS = 20_000
 
 DOCUMENT_SUFFIXES = {".docx": "docx", ".docm": "docx", ".dotx": "docx", ".dotm": "docx",
-                     ".odt": "odt", ".ott": "odt", ".pages": "pages"}
+                     ".odt": "odt", ".ott": "odt", ".pages": "pages", ".pdf": "pdf"}
 
 PART_ORDER = ("body", "headers", "footers", "footnotes", "endnotes", "text_boxes", "comments",
               "tracked_deletions")
@@ -62,7 +62,7 @@ class MetadataField:
 
 @dataclass(frozen=True)
 class Extraction:
-    format: str                                 # docx | odt | pages | pages09 | gdoc
+    format: str                                 # docx | odt | pages | pages09 | gdoc | pdf
     extractor: str                              # extractor id and version
     text: str
     parts: Tuple[Part, ...]
@@ -197,4 +197,7 @@ def extract(path, fmt: Optional[str] = None) -> Extraction:
     if fmt == "pages":
         from .pages import extract_pages
         return extract_pages(path)
+    if fmt == "pdf":
+        from .pdf import extract_pdf
+        return extract_pdf(path)
     raise DocumentError("doc.unsupported")

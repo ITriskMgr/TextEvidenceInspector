@@ -19,7 +19,7 @@ Errors print `Inspection failed: …` on stderr with exit status 2. The legacy J
 
 ## Desktop report format / Format de rapport de bureau
 
-Selected by `--format json|html`, by any new option, or automatically for `.docx`, `.odt` and `.pages` inputs.
+Selected by `--format json|html`, by any new option, or automatically for `.docx`, `.odt`, `.pages` and `.pdf` inputs.
 
 | Option | Effect / Effet |
 |---|---|

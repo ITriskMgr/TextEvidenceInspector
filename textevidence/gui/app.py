@@ -30,7 +30,7 @@ MOD = "Command" if IS_MAC else "Control"
 MOD_LABEL = "⌘" if IS_MAC else "Ctrl+"
 MAX_TREE_OCCURRENCES = 200
 TEXT_SUFFIXES = ("*.txt", "*.text", "*.md", "*.csv", "*.log")
-DOC_SUFFIXES = ("*.docx", "*.docm", "*.dotx", "*.odt", "*.ott", "*.pages", "*.gdoc")
+DOC_SUFFIXES = ("*.docx", "*.docm", "*.dotx", "*.odt", "*.ott", "*.pages", "*.pdf", "*.gdoc")
 EXAMPLES = (("marked", "marked.txt"), ("control", "control.txt"), ("mixed", "mixed.txt"),
             ("docx", "structure_sample.docx"))
 

@@ -124,6 +124,8 @@ def detail_value_lines(t: Translator, f: Finding, include_personal: bool = True)
         lines.append(t("detail.entries", value=" → ".join(d["entries"])))
     if "revision_count" in d:
         lines.append(t("detail.revision_count", count=d["revision_count"]))
+    if "off_by_default" in d:
+        lines.append(t("detail.off_by_default", count=d["off_by_default"]))
     if d.get("verified") is False:
         lines.append(t("detail.unverified"))
     personal = d.get("personal") or {}

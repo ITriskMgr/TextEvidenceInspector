@@ -4,7 +4,7 @@ Everything runs on this computer. The text you inspect is not sent anywhere, exc
 
 1. ADD A PASSAGE
 • Paste: copy text from anywhere, then choose Paste (or type directly in the Passage box).
-• Open text…: UTF-8 text files (.txt, .md) and documents: Word (.docx), OpenDocument (.odt), Apple Pages (.pages).
+• Open text…: UTF-8 text files (.txt, .md) and documents: Word (.docx), OpenDocument (.odt), Apple Pages (.pages), PDF (.pdf, text layer only; no OCR).
 • Google Drive…: opens the file chooser in your Google Drive folder (requires Google Drive for desktop). Drive files open like any local file.
 • Google Docs…: imports a native Google Docs document by link. This is the only feature that uses the network; it asks for confirmation and a Google sign-in first (one-time setup: see docs/GOOGLE_DOCS_SETUP.md).
 • Try example: synthetic samples, including a Word document with comments and tracked changes.

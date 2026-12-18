@@ -10,7 +10,7 @@ The app starts in your system language (English or French) and remembers your ch
 
 ## 2. Add a passage
 * **Paste** — or type directly into the Passage box.
-* **Open text…** — `.txt`/`.md` (UTF-8), Word `.docx`, OpenDocument `.odt`, Apple Pages `.pages`.
+* **Open text…** — `.txt`/`.md` (UTF-8), Word `.docx`, OpenDocument `.odt`, Apple Pages `.pages`, PDF `.pdf` (text layer only: a scan without text is not read, and encrypted PDFs must be unlocked first).
 * **Google Drive…** — opens the chooser in your Google Drive folder (install Google Drive for desktop first).
 * **Google Docs…** — imports a native Google Docs document from its link after a Google sign-in. One-time setup: [GOOGLE_DOCS_SETUP.md](GOOGLE_DOCS_SETUP.md).
 * **Try example** — synthetic samples, including a Word file with comments and tracked changes.
