@@ -14,9 +14,18 @@ permissions:
 jobs:
   tests:
     strategy:
+      fail-fast: false        # one unavailable environment must not hide the other results
       matrix:
         os: [macos-latest, windows-latest, ubuntu-latest]   # macos-latest is Apple Silicon; macos-14 was retired
         python: ["3.9", "3.12"]
+        exclude:
+          # setup-python has no Python 3.9 build for the Ubuntu image behind ubuntu-latest (26.04);
+          # 3.9 is the minimum runtime, so it is tested on the newest Ubuntu that still has it.
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python: "3.9"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
