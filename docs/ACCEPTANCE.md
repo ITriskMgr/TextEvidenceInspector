@@ -1,11 +1,12 @@
 # Acceptance ledger — 0.2.0 (in progress, 2026-12-14)
 
-“pass” is used only for checks that were executed. Build: commit on branch `desktop-release`, macOS DMG sha256 `6204d389456eed68884151e40a92afafcb469bf4678f26682a11ec5420d983f0` (see `docs/evidence/0.2.0-macos/manifest.json`).
+“pass” is used only for checks that were executed. Build: commit on branch `desktop-release`, macOS DMG sha256 `6204d389456eed68884151e40a92afafcb469bf4678f26682a11ec5420d983f0` (see `docs/evidence/0.2.0-macos/manifest.json`). Windows installer sha256 `e10d206f5a8c2f0e8c15bcc0b40f80ae69e982836fc139005627edaf6681e9fe` (GitHub Actions run 50250821328, 2026-12-18; manifest printed in the `windows-x64` job log).
 
 | Requirement | OS / arch | Locale | Build | Result | Evidence | Remaining action |
 |---|---|---|---|---|---|---|
 | 7 original unittest cases | macOS 27.2.1 arm64 | — | source | pass | `python3 -m unittest test_inspector` | — |
 | Full suite (76 tests) on Python 3.9.4, 3.12.3, 3.15.2 | macOS arm64 | — | source | pass | `python3 -m unittest` | run in CI on Windows/Linux |
+| Full suite (104 tests) in CI, 2026-12-18 | Windows Server 2025 x64; Ubuntu 24.04 and ubuntu-latest x64; macos-latest arm64 | — | source | pass | GitHub Actions run 50250821328 on PR #1 (head `d856220`): `tests` jobs for Windows 3.9 and 3.12, Ubuntu 24.04 3.9, ubuntu-latest 3.12, macOS 3.9 and 3.12, all green | — |
 | Fixture counts 238/238 and 123/246, wrong key, no key | macOS arm64 | — | source | pass | `tests/test_engine.py` | — |
 | Legacy CLI byte-identical (4 goldens, error prefix/exit 2) | macOS arm64 | — | source + frozen `tei` | pass | `tests/test_legacy_cli.py`; frozen `tei` vs `tests/golden/marked_key.json` | — |
 | 2,000,000 bytes accepted / +1 rejected; malformed UTF-8; BOM; CRLF; non-ASCII path; empty; read failure | macOS arm64 | — | source | pass | `tests/test_inputs.py` | cancelled file dialog: manual |
@@ -29,7 +30,7 @@
 | VoiceOver (macOS) / Narrator (Windows) | — | — | — | not run | — | manual; see docs/DECISIONS.md D1 |
 | Developer ID signing, hardened runtime | macOS arm64 | — | — | blocked | identity present in keychain | owner approval, then `TEI_CODESIGN_IDENTITY=… packaging/macos/build.sh` |
 | Notarization + stapling; Gatekeeper | macOS arm64 | — | DMG | blocked (Gatekeeper: rejected, unsigned) | `spctl --assess` | owner approval + notarytool profile, `TEI_NOTARIZE=1` |
-| Windows build, install as standard user, accented path, export, upgrade, uninstall | Windows 11 x64 | en, fr-CA | — | blocked (no Windows host) | — | push branch and run `.github/workflows/build.yml`, or `build.ps1` + `smoke.ps1` on a Windows PC |
+| Windows build, silent per-user install, accented path, CLI export, GUI self-test, upgrade, uninstall (2026-12-18) | Windows Server 2025 x64 (GitHub runner image `windows-2025-vs2026`) | en, fr-CA | Inno Setup installer, unsigned, 11,241,019 bytes, Python 3.12.10, PyInstaller 6.22.3, built from the PR merge commit `566f05e` (head `d856220` on `main`) | pass | run 50250821328, job `windows-x64` (154985945712), `packaging/windows/smoke.ps1`, which now stops on any failed step: install and upgrade exit 0; `tei.exe` legacy JSON with key and fr-CA HTML report on `%TEMP%\Évaluation dossier é\texte marqué.txt` exit 0 and valid output; self-test en `passed=True`, exit 0, 24 checks; self-test fr-CA `passed=True`, exit 0, 24 checks; uninstall exit 0 and files removed. Evidence files are in the `windows-x64` artifact (expires 2027-03-18), not yet copied to `docs/evidence/0.2.0-windows/` | Windows 11 desktop with a non-administrator account (the CI account has administrator rights); launch from the Start menu; copy the artifact evidence into `docs/evidence/0.2.0-windows/` |
 | Authenticode signing | Windows x64 | — | — | blocked | — | certificate needed |
 | SynthID research adapter end-to-end | — | — | — | experimental, not exercised | — | matching generator, tokenizer and dependencies |
 | Google Docs import end-to-end | — | — | — | not exercised | unit tests only | OAuth client (docs/GOOGLE_DOCS_SETUP.md) |
