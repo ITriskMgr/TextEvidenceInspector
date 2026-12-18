@@ -2,6 +2,8 @@
 
 *Prepared 2026-12-16 from the state of branch `desktop-release` at commit `78b36f1`. It covers the project, the code, how to build and verify it, the rules you must keep, and the remaining work. Every command result quoted here was run on that date unless a different date is given.*
 
+*Updated 2026-12-18: PDF analysis added (`f4141e7`); `desktop-release` pushed with owner approval; pull request [ITriskMgr/TextEvidenceInspector#1](https://github.com/ITriskMgr/TextEvidenceInspector/pull/1) opened to `main`; CI fixed and green (§7.1, §7.2).*
+
 > **Read this first.** This file replaces the Claude Code session as the working context for the project. The original requirements spec is [`docs/TextEvidenceInspector_Claude_Handoff.md`](docs/TextEvidenceInspector_Claude_Handoff.md). It is the contract the 0.2.0 work was built against. Do not overwrite it. This document is the *state report* that goes with it.
 
 ---
@@ -13,11 +15,11 @@
 | What it is | Offline, bilingual (en / fr-CA) Python + Tk desktop app and CLI. It inspects a text passage or document for evidence of AI generation, translation or assistance: invisible characters, disclosure phrases, document structure and a keyed research watermark. It also reports the ordinary features that are often mistaken for such evidence. It **never** produces an "AI %" or an authorship verdict. |
 | Version | 0.2.0 (in preparation). 0.1.0 was the imported baseline. |
 | Language / deps | Python ≥ 3.9, **standard library only** at runtime. Tk 8.6 is needed for the GUI. PyInstaller is used for packaging only. |
-| Branch | `desktop-release` (3 commits). **Local only.** `origin/main` and local `main` are still at the 0.1.0 baseline `3239048`. Nothing from 0.2.0 is on GitHub yet. |
+| Branch | `desktop-release`, **pushed** to `origin/desktop-release` on 2026-12-18 and open as PR [#1](https://github.com/ITriskMgr/TextEvidenceInspector/pull/1) to `main` (not merged). `origin/main` and local `main` are still at the 0.1.0 baseline `3239048`. |
 | Remote | `https://github.com/ITriskMgr/TextEvidenceInspector` is **public**, Apache-2.0. Anything pushed is public. |
-| Tests | `76 tests OK (skipped=1)` on Python 3.12.3 and 3.15.2. The skipped test is the real-window GUI test. With `TEI_GUI_TESTS=1` on the 3.12 venv it reported **PASS 24/24** for both `en` and `fr-CA`. Catalog check: clean. Legacy golden diff: identical. |
-| Builds | One unsigned macOS arm64 DMG exists locally (`packaging/out/macos/`, gitignored). It was built from `654e13f` with a dirty tree, **before** the last commit, so rebuild before any release (see §7.3). Windows was never built. CI has never run. |
-| Biggest open items | (1) Push the branch and open a PR so CI runs (Windows build, Linux and Windows tests). (2) Rebuild the macOS DMG from a clean HEAD. (3) Signing and notarization, after owner approval. (4) VoiceOver and Narrator accessibility checks, done by a person. (5) Google Docs end-to-end test with a real OAuth client. (6) SynthID adapter, which is still experimental. |
+| Tests | `104 tests OK (skipped=1)` on Python 3.9.4 and 3.12.3 (2026-12-18; it was 76 before PDF analysis). The skipped test is the real-window GUI test. With `TEI_GUI_TESTS=1` on the 3.12 venv it reported **PASS 24/24** for both `en` and `fr-CA`. Catalog check: clean. Legacy golden diff: identical. |
+| Builds | One unsigned macOS arm64 DMG exists locally (`packaging/out/macos/`, gitignored). It was built from `654e13f` with a dirty tree, **before** the last commit, so rebuild before any release (see §7.3). CI ran on PR #1: run `50229692955` at `a5735c9` is green (tests on macOS, Windows and Ubuntu × 3.9/3.12, `macos-arm64` and `windows-x64` build jobs). Its artifacts expire 2027-03-18. The Windows pass is weaker than it looks until §7.5 is fixed, and none of it is in `docs/ACCEPTANCE.md` yet. |
+| Biggest open items | (1) Fix `smoke.ps1` (§7.5), then record the PR #1 CI results and Windows artifact in the ledger (§8 step 3). (2) Rebuild the macOS DMG from a clean HEAD. (3) Signing and notarization, after owner approval. (4) VoiceOver and Narrator accessibility checks, done by a person. (5) Google Docs end-to-end test with a real OAuth client. (6) SynthID adapter, which is still experimental. |
 
 ---
 
@@ -31,7 +33,7 @@ Items 1–3 and 6–8 come from the owner or the spec. The spec §7 and the laun
 1. **Public repository.** Never commit research keys, users' input texts, reports produced from real documents, OAuth client files, tokens or other credentials. `.gitignore` already excludes `report*.json`, `bundle/`, `*.dmg`, `packaging/out/`, `.venv/`.
 2. **No external publishing without explicit owner approval.** This covers GitHub releases, tags that trigger release builds, notarization submissions, uploads and Google OAuth verification submissions. The CI workflow is designed never to publish.
 3. **No signing or notarization without explicit owner approval.** A Developer ID identity is present in the owner's keychain. Do not use it on your own initiative.
-4. **Ask before pushing or opening PRs** (recommended). The repo is public, so a push publishes. The previous sessions never pushed `desktop-release`.
+4. **Ask before pushing or opening PRs** (recommended). The repo is public, so a push publishes. The owner approved pushing `desktop-release` and opening PR #1 on 2026-12-18; that approval does not cover later pushes. Never merge PR #1 without the owner.
 5. **Attribution** (recommended). The earlier commits carry a Claude co-author trailer. Don't continue it; use OpenCode's own convention or none, as the owner prefers.
 6. **Fixed product boundary (DECISIONS D3).** The "Clean a copy" feature must **never** remove or reword disclosure statements ("generated with ChatGPT"…), assistant self-references or other statements about how a text was produced. It must never try to defeat statistical watermarks. Requests to extend the cleaner in that direction should be declined. This is an evidence tool, not a concealment tool.
 7. **Evidence wording.** Never emit an overall "percentage written by AI", a misconduct judgment, or a provider identification inferred from typography. Provider checks (OpenAI, Anthropic, Google) stay `untested` with **no score** until a real production verification exists.
@@ -62,7 +64,13 @@ Everything the user sees exists in **English (`en`)** and **Canadian French (`fr
 ## 3. Git history
 
 ```
-78b36f1  Add packaging, bilingual documentation and acceptance evidence   (desktop-release, HEAD)
+a5735c9  CI: test Python 3.9 on Ubuntu 24.04 and stop cancelling sibling jobs
+f3e44e2  Make the legacy CLI golden tests pass on Windows
+268f92f  CI: run macOS jobs on macos-latest
+0b3755d  Fix links after moving the handoff to the repository root
+f4141e7  Add PDF text-layer analysis
+5db277e  Add OpenCode handoff document and AGENTS.md
+78b36f1  Add packaging, bilingual documentation and acceptance evidence
 654e13f  Add bilingual desktop engine, document extraction, reports and GUI
 3239048  Import Text Evidence Inspector 0.1.0 baseline                     (main, origin/main)
 ```
@@ -71,7 +79,7 @@ Everything the user sees exists in **English (`en`)** and **Canadian French (`fr
 * `654e13f`: the `textevidence/` package, tests, locale catalogs, tools.
 * `78b36f1`: packaging, CI workflow, bilingual docs, acceptance evidence, and two small GUI fixes: the self-test no longer persists the locale preference, and it guards `print` when a windowed Windows build has no stdout.
 
-The working tree was clean at the start of this handoff.
+The working tree was clean at the start of this handoff. Commits after `78b36f1` were made on 2026-12-18; `desktop-release` is in sync with `origin/desktop-release`.
 
 ---
 
@@ -288,8 +296,8 @@ Invariants to preserve whenever you change code:
 
 ## 7. Known issues and loose ends found during this handoff
 
-1. **`desktop-release` is not on GitHub.** `origin` only has `main` at `3239048`.
-2. **CI has never run.** `.github/workflows/build.yml` triggers only on `pull_request`, `v*` tags and `workflow_dispatch`. A plain branch push does **not** trigger it. `workflow_dispatch` only works once the workflow file exists on the default branch, and it isn't on `main` yet. So **opening a PR from `desktop-release` to `main` is the practical route to the first CI run.** Don't push a `v*` tag for this. The acceptance ledger's wording ("push branch and run…") is inaccurate on this point and should be corrected.
+1. **Resolved 2026-12-18: `desktop-release` is on GitHub** and open as PR #1 to `main`. `origin/main` is still `3239048`.
+2. **Resolved 2026-12-18: CI runs on PR #1 and is green** (run `50229692955`). Three fixes were needed: `macos-14` runners are retired, so macOS jobs use `macos-latest` (`268f92f`); on Windows, Git converted the example inputs to CRLF and stdout used the console code page, so `.gitattributes` pins test data and the legacy test asks for UTF-8 (`f3e44e2`); setup-python has no 3.9 for Ubuntu 26.04 (`ubuntu-latest`), so 3.9 runs on `ubuntu-24.04` and `fail-fast` is off (`a5735c9`). Background, still true: `.github/workflows/build.yml` triggers only on `pull_request`, `v*` tags and `workflow_dispatch`. A plain branch push does **not** trigger it. `workflow_dispatch` only works once the workflow file exists on the default branch, and it isn't on `main` yet. So **opening a PR from `desktop-release` to `main` is the practical route to the first CI run.** Don't push a `v*` tag for this. The acceptance ledger's wording ("push branch and run…") is inaccurate on this point and should be corrected.
 3. **The DMG is not provably HEAD.** `docs/evidence/0.2.0-macos/manifest.json` records `git_commit 654e13f`, `git_dirty: true`. Commit `78b36f1` afterwards changed `gui/app.py` (the `persist_prefs` flag) and `gui/selftest.py` (no locale persistence; a stdout guard). The local `packaging/out/macos/SHA256SUMS` matches the recorded sha `6204d389…d983f0`, so it is the same artifact as the evidence, but it predates HEAD. **Rebuild from a clean tree before any distribution**, and refresh `docs/evidence/`.
 4. **Dangling reference:** `packaging/requirements-build.txt` says "see docs/RELEASE_MANIFEST.md", but that file does not exist. Either create it from the manifest JSON or point the comment at `docs/evidence/0.2.0-macos/manifest.json`.
 5. **`packaging/windows/smoke.ps1` does not fail on a failed self-test.** It prints the `"passed"` line but never checks it, and it doesn't check `tei.exe` exit codes. Make it throw when `passed` is false, so CI goes red on a real failure.
@@ -307,8 +315,8 @@ Taken from the open and blocked rows of [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.m
 | # | Task | How | Needs |
 |---|---|---|---|
 | 1 | Fix the small loose ends | §7 items 4, 5, 2 (ledger wording), 6 | — |
-| 2 | Push `desktop-release` and open a PR to `main` | `git push -u origin desktop-release`, then `gh pr create --base main` | **Owner** (public repo) |
-| 3 | First CI run: tests on macOS/Windows/Ubuntu × 3.9/3.12, macOS build + self-test, **Windows build + install/upgrade/uninstall smoke** | Triggered by the PR. Download the `windows-x64` artifact, record the results and checksums in `docs/ACCEPTANCE.md` and `docs/evidence/0.2.0-windows/` | step 2 |
+| 2 | ~~Push `desktop-release` and open a PR to `main`~~ | **Done 2026-12-18**: PR [#1](https://github.com/ITriskMgr/TextEvidenceInspector/pull/1). Merging it needs the owner | **Owner** (merge) |
+| 3 | First CI run: tests on macOS/Windows/Ubuntu × 3.9/3.12, macOS build + self-test, **Windows build + install/upgrade/uninstall smoke** | **Ran green** (run `50229692955`, 2026-12-18), not yet recorded. Fix §7.5 first so the Windows smoke can fail, re-run. Download the `windows-x64` artifact, record the results and checksums in `docs/ACCEPTANCE.md` and `docs/evidence/0.2.0-windows/` | step 2 |
 | 4 | Rebuild the macOS DMG from a clean HEAD and refresh the evidence | `git status` clean → `packaging/macos/build.sh`. Install to `/Applications`, run `--self-test` in en and fr-CA (see the CI job for the `open -W -n … --args --self-test` form), copy the results into `docs/evidence/0.2.0-macos/` | — |
 | 5 | Manual Finder launch from `/Applications`; cancelled file dialog; GUI save-failure path | Manual checks; record them in the ledger | Owner (manual) |
 | 6 | Measure GUI responsiveness at 2 MB (multi-line and one long line) | Paste or open a 2,000,000-byte file in the GUI; time to results; check that the UI stays responsive | — |
@@ -356,8 +364,8 @@ Not used, on purpose: listing this file in `opencode.json` under `"instructions"
 
 ## 11. First session checklist for OpenCode
 
-1. `git status` and `git log --oneline -3`: expect a clean `desktop-release` whose latest commit adds this handoff and `AGENTS.md`, on top of `78b36f1`.
-2. `.venv/bin/python -m unittest`: expect `76 tests … OK (skipped=1)`.
+1. `git status -sb` and `git log --oneline -3`: expect a clean `desktop-release` in sync with `origin/desktop-release`, and `gh pr checks 1` green.
+2. `.venv/bin/python -m unittest`: expect `104 tests … OK (skipped=1)`.
 3. `python3 tools/check_catalogs.py`: expect no output, exit 0.
 4. Read `docs/DECISIONS.md` and `docs/ACCEPTANCE.md`.
-5. Ask the owner which item of §8 to start with. Items 1, 4 and 6 need no approval. Item 2 (push/PR) does.
+5. Ask the owner which item of §8 to start with. Items 1, 4 and 6 need no approval. Item 2 is done; every further push to PR #1, and its merge, needs the owner.
