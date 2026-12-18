@@ -10,8 +10,15 @@ from tests.helpers import EXAMPLES, GOLDEN, ROOT
 
 
 def run(*args, cwd=None):
-    return subprocess.run([sys.executable, str(ROOT / "inspector.py"), *map(str, args)],
-                          capture_output=True, cwd=cwd or tempfile.gettempdir())
+    # On Windows, Python's text-mode stdout uses the console code page and writes CRLF. Those are
+    # properties of the platform, not of the 0.1.0 output, so the comparison asks for UTF-8 and
+    # undoes the newline translation there; elsewhere the bytes are compared exactly as written.
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    proc = subprocess.run([sys.executable, str(ROOT / "inspector.py"), *map(str, args)],
+                          capture_output=True, cwd=cwd or tempfile.gettempdir(), env=env)
+    if os.name == "nt":
+        proc.stdout = proc.stdout.replace(b"\r\n", b"\n")
+    return proc
 
 
 class LegacyCliTests(unittest.TestCase):

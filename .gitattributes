@@ -1,0 +1,6 @@
+# Analysis inputs and expected outputs are compared byte for byte (digests, offsets, goldens):
+# never convert their line endings on checkout.
+examples/** -text
+textevidence/data/examples/** -text
+tests/golden/** -text
+tests/fixtures/** -text
