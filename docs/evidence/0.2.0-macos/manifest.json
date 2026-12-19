@@ -1,14 +1,14 @@
 {
   "artifact": "TextEvidenceInspector-0.2.0-macos-arm64.dmg",
-  "sha256": "6204d389456eed68884151e40a92afafcb469bf4678f26682a11ec5420d983f0",
-  "bytes": 15080576,
+  "sha256": "6bc416111196489db68902cae49c301a0496783dfe4b3601113ce8f5ae72ce77",
+  "bytes": 15210376,
   "version": "0.2.0",
   "architectures": "arm64",
-  "git_commit": "654e13fab8e7ff32f53a49b7b45483ccccfc4d9e",
-  "git_dirty": true,
-  "built_at": "2026-12-14T18:17:56+01:00",
+  "git_commit": "0f3a8935c07ec3fdb0c02d8809b857f537e29b92",
+  "git_dirty": false,
+  "built_at": "2026-12-19T09:53:32+01:00",
   "build_host": {
-    "macos": "27.2.1",
+    "macos": "27.3",
     "machine": "arm64"
   },
   "python": "3.12.3",

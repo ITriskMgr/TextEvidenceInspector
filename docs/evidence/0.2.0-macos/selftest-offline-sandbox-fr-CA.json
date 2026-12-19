@@ -4,12 +4,12 @@
   "version": "0.2.0",
   "frozen": true,
   "executable": "TextEvidenceInspector",
-  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "platform": "macOS-27.3-arm64-arm-64bit",
   "machine": "arm64",
   "python": "3.12.3",
   "tk": 8.6,
   "start_locale": "fr-CA",
-  "finished_at": "2026-12-14T18:18:42+01:00",
+  "finished_at": "2026-12-19T09:54:02+01:00",
   "dialogs_answered": [
     "showwarning",
     "showinfo"

@@ -1,6 +1,6 @@
 # Acceptance ledger — 0.2.0 (in progress, 2026-12-14)
 
-“pass” is used only for checks that were executed. Build: commit on branch `desktop-release`, macOS DMG sha256 `6204d389456eed68884151e40a92afafcb469bf4678f26682a11ec5420d983f0` (see `docs/evidence/0.2.0-macos/manifest.json`). Windows installer sha256 `e10d206f5a8c2f0e8c15bcc0b40f80ae69e982836fc139005627edaf6681e9fe` (GitHub Actions run 50250821328, 2026-12-18; see `docs/evidence/0.2.0-windows/manifest.json`).
+“pass” is used only for checks that were executed. Build: commit on branch `desktop-release`, macOS DMG sha256 `6bc416111196489db68902cae49c301a0496783dfe4b3601113ce8f5ae72ce77`, built 2026-12-19 from clean commit `0f3a893` (see `docs/evidence/0.2.0-macos/manifest.json`). Windows installer sha256 `e10d206f5a8c2f0e8c15bcc0b40f80ae69e982836fc139005627edaf6681e9fe` (GitHub Actions run 50250821328, 2026-12-18; see `docs/evidence/0.2.0-windows/manifest.json`).
 
 | Requirement | OS / arch | Locale | Build | Result | Evidence | Remaining action |
 |---|---|---|---|---|---|---|
@@ -15,7 +15,7 @@
 | Save failure keeps results | macOS arm64 | — | source | partial | atomic-write unit test | GUI error path: manual |
 | Catalog parity (IDs, placeholders, usage) | — | en, fr-CA | source | pass | `tools/check_catalogs.py` | French copy review by owner |
 | Locale switch keeps result, offsets and hash | macOS arm64 | en↔fr-CA | installed app | pass | self-test `result_preserved_after_switch` | — |
-| System locale detection when launched by LaunchServices | macOS arm64 | fr-CA system | installed app | pass | `selftest-inst4-auto.json` (start_locale fr-CA) | — |
+| System locale detection when launched by LaunchServices | macOS arm64 | fr-CA system | installed app | pass | `selftest-auto.json` (start_locale fr-CA) | — |
 | Quoted disclosure in context; French punctuation = formatting only; providers no score; duplicate pairs | macOS arm64 | — | source | pass | `tests/test_engine.py` | — |
 | HTML escapes script-like text; self-contained; no key in exports/prefs | macOS arm64 | en, fr-CA | source + installed | pass | `tests/test_reports.py`, self-test | — |
 | Offline operation (network denied by sandbox) | macOS arm64 | fr-CA | installed GUI + `tei` | pass | `selftest-offline-sandbox-fr-CA.json` | Windows |
@@ -23,9 +23,10 @@
 | PDF text layer extraction (`pdf-1`, 2026-12-18) | macOS 27.3 arm64 | — | source | pass | `tests/test_pdf.py` (28 tests on synthetic PDFs: spacing, double spacing, missing glyphs, encodings, ToUnicode, Identity-H, TeX bitmap and Type 1 built-in encodings, CJK radicals, right-to-left, object/xref streams, incremental update, damaged xref, hidden text, annotations, forms, attachments, JavaScript, signature, layers, encrypted with object streams, refusals, decompression bomb, text limit, default-report privacy); full suite (104 tests) on Python 3.9.4 and 3.12.3; real-window self-test 24/24 in en and fr-CA (`TEI_GUI_TESTS=1`) | PDFs from Word, Acrobat, InDesign and OCR software not yet tried |
 | PDF text matches source | macOS 27.3 arm64 | en, fr-CA | source | pass | Chrome PDF: identical word sequence and distinct word pairs (1,058 / 934) to its source; Quartz PDF: identical non-whitespace characters; 4 Chrome PDFs: identical word sequence to PDFKit; 56-page PDF extracted in 0.33 s (test files not included) | — |
 | PDF sweep against PDFKit (2026-12-18) | macOS 27.3 arm64 | many | source | pass (no crash) | 631 distinct PDFs bundled with installed software, counts only: 0 crashes; 103 no text layer, 2 encrypted, 3 too large; of 453 with text, word overlap with PDFKit ≥ 0.99 for 314 and ≥ 0.95 for 394; medians Ghostscript 0.997, pdfTeX 0.998, Quartz 0.985; all files below 0.95 carry a cause-naming limitation except 4 (letters correct, vertical layout); slowest file 4.3 s | Korean/Japanese CID fonts without `/ToUnicode` not decoded (reported); right-to-left text not reordered (reported) |
-| PDF opened, analyzed and highlighted in the real window | macOS 27.3 arm64 | fr-CA | source (`.venv` Tk 8.6) | pass | scripted real-window run: invisible-text span highlighted exactly; disclosure in an annotation found; French error for a non-PDF | installed app after the next DMG rebuild |
+| PDF opened, analyzed and highlighted in the real window | macOS 27.3 arm64 | fr-CA | source (`.venv` Tk 8.6) | pass | scripted real-window run: invisible-text span highlighted exactly; disclosure in an annotation found; French error for a non-PDF | same check in the installed window |
+| PDF analysis in the installed `tei` (2026-12-19) | macOS 27.3 arm64 | fr-CA | DMG | pass | one synthetic PDF: JSON report identical to the source run except `analysis_id`, invisible text and disclosure found; a malformed PDF gives exit 2 and the same French error as source | — |
 | Cleaning (copy + log, disclosures kept) | macOS arm64 | en, fr-CA | installed app | pass | `tests/test_clean.py`, self-test | — |
-| Installed-app smoke macOS/EN, macOS/fr-CA (automated self-test via `open`) | macOS 27.2.1 arm64 | en, fr-CA | DMG | pass | `docs/evidence/0.2.0-macos/` | manual Finder launch from /Applications |
+| Installed-app smoke macOS/EN, macOS/fr-CA (automated self-test via `open`), repeated 2026-12-19 on the rebuilt DMG | macOS 27.3 arm64 | en, fr-CA | DMG | pass | `docs/evidence/0.2.0-macos/`: 24/24 in en, fr-CA, automatic locale, and fr-CA with network denied; installed from the DMG into `/Applications`; installed `tei` byte-identical to the 4 goldens | manual Finder launch from /Applications |
 | GUI responsiveness at 2 MB (multi-line and single long line) | macOS arm64 | — | source | not yet measured | — | measure (engine alone: 0.5 s for 2 MB) |
 | VoiceOver (macOS) / Narrator (Windows) | — | — | — | not run | — | manual; see docs/DECISIONS.md D1 |
 | Developer ID signing, hardened runtime | macOS arm64 | — | — | blocked | identity present in keychain | owner approval, then `TEI_CODESIGN_IDENTITY=… packaging/macos/build.sh` |

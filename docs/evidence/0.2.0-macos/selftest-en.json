@@ -4,12 +4,12 @@
   "version": "0.2.0",
   "frozen": true,
   "executable": "TextEvidenceInspector",
-  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "platform": "macOS-27.3-arm64-arm-64bit",
   "machine": "arm64",
   "python": "3.12.3",
   "tk": 8.6,
-  "start_locale": "fr-CA",
-  "finished_at": "2026-12-14T18:18:28+01:00",
+  "start_locale": "en",
+  "finished_at": "2026-12-19T09:53:55+01:00",
   "dialogs_answered": [
     "showwarning",
     "showinfo"
@@ -58,12 +58,12 @@
     {
       "check": "detail_panel_filled",
       "passed": true,
-      "detail": "Espace insécable (U+00A0)\nMéthode : Mise en forme et caractè"
+      "detail": "Nonbreaking space (U+00A0)\nMethod: Formatting and invisible "
     },
     {
       "check": "locale_switched",
       "passed": true,
-      "detail": "Findings"
+      "detail": "Constats"
     },
     {
       "check": "result_preserved_after_switch",

@@ -26,8 +26,8 @@ Outputs: versioned JSON and self-contained HTML reports (in either language) fro
 
 | Platform | Artifact | Status |
 |---|---|---|
-| macOS 11+ on Apple Silicon | `TextEvidenceInspector-0.2.0-macos-arm64.dmg` — open, drag the app to Applications | Built and smoke-tested on macOS 27.2.1; **not yet Developer ID signed or notarized** (Gatekeeper: right-click › Open the first time) |
-| Windows 11 x64 | `TextEvidenceInspector-0.2.0-windows-x64-setup.exe` — per-user install, no administrator rights | Recipe and CI job provided; **not yet built or verified** (see [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)) |
+| macOS 11+ on Apple Silicon | `TextEvidenceInspector-0.2.0-macos-arm64.dmg` — open, drag the app to Applications | Built and smoke-tested on macOS 27.3; **not yet Developer ID signed or notarized** (Gatekeeper: right-click › Open the first time) |
+| Windows 11 x64 | `TextEvidenceInspector-0.2.0-windows-x64-setup.exe` — per-user install, no administrator rights | Built and smoke-tested in CI on Windows Server 2025; **not signed, not yet tried on Windows 11** (see [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)) |
 
 No Python, terminal, account or internet connection is needed to use the packaged app.
 
