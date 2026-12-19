@@ -18,3 +18,7 @@ bundle/
 .DS_Store
 .idea/
 .vscode/
+
+# Packaging outputs (recipes live in packaging/)
+/packaging/out/
+*.dmg

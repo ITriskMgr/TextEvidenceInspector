@@ -1,0 +1,23 @@
+{
+  "version": "0.1.0",
+  "text_sha256": "e2bf4beb8b9267fc2af7b0e71ed3770acf2e6b2f9135629b4fdf54ada8278637",
+  "word_units": 251,
+  "format_observations": {},
+  "disclosure_matches": [],
+  "disclosure_count": 0,
+  "interpretation": "Formatting has ordinary editorial and linguistic uses. Disclosure phrases may be quoted. Authorship is undetermined.",
+  "production_detectors": {
+    "OpenAI textGrain": "untested",
+    "Claude": "untested",
+    "Gemini": "untested"
+  },
+  "local_word_pair_test": {
+    "scheme": "WordPair-HMAC-v1 (research example)",
+    "unique_pairs": 238,
+    "green_pairs": 238,
+    "minimum_pairs": 40,
+    "alpha": 0.001,
+    "log10_null_tail_upper_bound": -51.681043346486966,
+    "status": "signal detected"
+  }
+}
