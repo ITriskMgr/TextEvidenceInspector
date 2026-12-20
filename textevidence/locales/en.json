@@ -123,8 +123,8 @@
   "status.insufficient_input": "Insufficient input",
   "status.failed": "Failed",
   "status.cancelled": "Cancelled",
-  "outcome.signal_detected": "Signal detected for this key",
-  "outcome.threshold_not_reached": "Detection threshold not reached",
+  "outcome.signal_detected": "Signal detected for this key (probabilistic, not conclusive)",
+  "outcome.threshold_not_reached": "Detection threshold not reached (does not prove human authorship)",
   "outcome.observations.one": "{count} observation type",
   "outcome.observations.other": "{count} observation types",
   "outcome.matches.one": "{count} match",
@@ -563,5 +563,13 @@
   "charname.U+2029": "Paragraph separator",
   "limitation.pdf_font_encoding_guessed": "Some embedded fonts carry no character mapping; their text was read with a standard encoding and may be wrong. Compare it with the page before relying on it.",
   "limitation.pdf_compatibility_forms_normalized": "Some fonts map letters to CJK radical or Arabic presentation-form characters; these were replaced by the ordinary letters they stand for.",
-  "limitation.pdf_rtl_visual_order": "The PDF contains right-to-left script (Hebrew, Arabic…). PDFs usually draw it in visual order, so letters and words of those lines may appear reversed in the extracted text and in word-pair counts."
+  "limitation.pdf_rtl_visual_order": "The PDF contains right-to-left script (Hebrew, Arabic…). PDFs usually draw it in visual order, so letters and words of those lines may appear reversed in the extracted text and in word-pair counts.",
+  "howtoread.observation": "Observations (green bar) describe what was found in the text or the file: characters, phrases and structure.",
+  "howtoread.keyed": "Keyed tests (orange bar) apply one statistical method with one key. A signal means that the passage matches the pattern of that key, nothing more.",
+  "howtoread.provider": "Provider checks (gray bar) were not run. They are listed to show what this report does not cover.",
+  "panel.steps": "1. Load a text  ›  2. Analyze  ›  3. View the results  ›  4. Export",
+  "panel.none": "No results",
+  "panel.stale": "(out of date)",
+  "panel.key": "Research key used",
+  "panel.no_key": "No research key"
 }

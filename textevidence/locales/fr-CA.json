@@ -123,8 +123,8 @@
   "status.insufficient_input": "Données insuffisantes",
   "status.failed": "Échec",
   "status.cancelled": "Annulé",
-  "outcome.signal_detected": "Signal détecté pour cette clé",
-  "outcome.threshold_not_reached": "Seuil de détection non atteint",
+  "outcome.signal_detected": "Signal détecté pour cette clé (probabiliste, non concluant)",
+  "outcome.threshold_not_reached": "Seuil de détection non atteint (ne prouve pas une rédaction humaine)",
   "outcome.observations.one": "{count} type d’observation",
   "outcome.observations.other": "{count} types d’observation",
   "outcome.matches.one": "{count} correspondance",
@@ -563,5 +563,13 @@
   "charname.U+2029": "Séparateur de paragraphe",
   "limitation.pdf_font_encoding_guessed": "Certaines polices intégrées n’ont aucune correspondance de caractères; leur texte a été lu avec un codage standard et peut être erroné. Comparez-le avec la page avant de vous y fier.",
   "limitation.pdf_compatibility_forms_normalized": "Certaines polices associent des lettres à des caractères de radicaux CJC ou à des formes de présentation arabes; ceux-ci ont été remplacés par les lettres ordinaires qu’ils représentent.",
-  "limitation.pdf_rtl_visual_order": "Le PDF contient une écriture de droite à gauche (hébreu, arabe…). Les PDF la dessinent habituellement dans l’ordre visuel : les lettres et les mots de ces lignes peuvent paraître inversés dans le texte extrait et dans le décompte des paires de mots."
+  "limitation.pdf_rtl_visual_order": "Le PDF contient une écriture de droite à gauche (hébreu, arabe…). Les PDF la dessinent habituellement dans l’ordre visuel : les lettres et les mots de ces lignes peuvent paraître inversés dans le texte extrait et dans le décompte des paires de mots.",
+  "howtoread.observation": "Les observations (barre verte) décrivent ce qui a été trouvé dans le texte ou le fichier : caractères, phrases et structure.",
+  "howtoread.keyed": "Les tests à clé (barre orange) appliquent une seule méthode statistique avec une seule clé. Un signal signifie que le passage correspond au motif de cette clé, rien de plus.",
+  "howtoread.provider": "Les vérifications auprès des fournisseurs (barre grise) n’ont pas été exécutées. Elles figurent ici pour montrer ce que ce rapport ne couvre pas.",
+  "panel.steps": "1. Charger un texte  ›  2. Analyser  ›  3. Consulter les résultats  ›  4. Exporter",
+  "panel.none": "Aucun résultat",
+  "panel.stale": "(périmé)",
+  "panel.key": "Clé de recherche utilisée",
+  "panel.no_key": "Aucune clé de recherche"
 }

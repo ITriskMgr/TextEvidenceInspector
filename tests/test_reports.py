@@ -8,6 +8,7 @@ from tests.helpers import FIXTURES
 from textevidence import engine, inputs, report
 from textevidence.export import atomic_write_text
 from textevidence.i18n import Translator
+from textevidence.present import method_group
 
 
 def analyze(source, **kw):
@@ -61,6 +62,25 @@ class ReportTests(unittest.TestCase):
         self.assertIn(r.text_sha256, en)
         self.assertIn(r.text_sha256, fr)
         self.assertEqual(report.build_json(r), report.build_json(r))
+
+    def test_limitations_come_before_results(self):
+        r = analyze(inputs.load_file(FIXTURES / "structure_sample.docx"))
+        for loc in ("en", "fr-CA"):
+            t = Translator(loc)
+            html = report.render_html(r, t)
+            heads = [html.index(f"<h2>{t('report.section.' + s)}</h2>")
+                     for s in ("interpretation", "limitations", "coverage", "findings")]
+            self.assertEqual(heads, sorted(heads))
+            for s in ("interpretation", "limitations"):
+                self.assertEqual(html.count(f"<h2>{t('report.section.' + s)}</h2>"), 1)
+
+    def test_method_groups(self):
+        groups = {m.method_id: method_group(m.method_id)
+                  for m in analyze(inputs.load_file(FIXTURES / "structure_sample.docx")).methods}
+        self.assertEqual(groups["document.structure"], "observation")
+        self.assertEqual(groups["format.unicode-inventory"], "observation")
+        self.assertEqual(groups["keyed.wordpair-hmac"], "keyed")
+        self.assertEqual(groups["provider.google"], "provider")
 
     def test_atomic_write_failure_leaves_nothing(self):
         with self.assertRaises(OSError):
