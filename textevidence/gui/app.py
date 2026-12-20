@@ -18,7 +18,7 @@ from ..clean import CleanOptions, clean_source
 from ..export import atomic_write_text
 from ..i18n import LANGUAGE_NAMES, LOCALES, Translator, normalize_locale
 from ..inputs import MAX_BYTES, InputError
-from ..model import (COMPLETED, FAILED, M_STRUCTURE, AnalysisResult, Cancelled, Finding)
+from ..model import (COMPLETED, FAILED, M_STRUCTURE, M_WORDPAIR, UNTESTED, AnalysisResult, Cancelled, Finding)
 from ..present import (detail_value_lines, details_text, finding_explanation, finding_title,
                        flag_text, method_name, outcome_text, part_name, status_text, visible)
 from ..syslocale import system_locale
@@ -80,6 +80,8 @@ class App:
         style.configure("Muted.TLabel", foreground="#5b5b60")
         style.configure("State.TLabel", font=("TkDefaultFont", 12, "bold"))
         style.configure("Treeview", rowheight=24)
+        style.configure("Accent.TButton", font=("TkDefaultFont", 13, "bold"))
+        style.configure("Panel.TLabel", font=("TkDefaultFont", 12, "bold"))
 
         outer = ttk.Frame(root, padding=(12, 10, 12, 6))
         outer.pack(fill="both", expand=True)
@@ -99,6 +101,14 @@ class App:
         self.lang_box.pack(side="left")
         self.lang_box.bind("<<ComboboxSelected>>", lambda e: self.set_locale(
             next(k for k, v in LANGUAGE_NAMES.items() if v == self.lang_var.get())))
+
+        panel = ttk.Frame(outer, padding=(0, 8, 0, 0))
+        panel.pack(fill="x")
+        self._label(ttk.Label(panel, style="Muted.TLabel"), "panel.steps").pack(side="left")
+        self.panel_key = ttk.Label(panel, style="Muted.TLabel")
+        self.panel_key.pack(side="right")
+        self.panel_status = ttk.Label(panel, style="Panel.TLabel")
+        self.panel_status.pack(side="right", padx=(0, 12))
 
         bars = ttk.Frame(outer, padding=(0, 8, 0, 6))
         bars.pack(fill="x")
@@ -123,7 +133,7 @@ class App:
         self.example_button["menu"] = self.example_menu
         self.example_button.pack(side="left", padx=2)
         button(bar, "clear", self.clear, side="right")
-        button(bar2, "analyze", self.analyze)
+        button(bar2, "analyze", self.analyze).configure(style="Accent.TButton")
         button(bar2, "cancel", self.cancel)
         ttk.Separator(bar2, orient="vertical").pack(side="left", fill="y", padx=8)
         button(bar2, "export_json", lambda: self.export("json"))
@@ -673,12 +683,36 @@ class App:
         if self.status_extra:
             msg = f"{self.status_extra} {msg}" if not s.running else msg
         self.state_label.configure(text=msg)
+        self._refresh_panel()
         current = s.is_current and not s.running
         for key in ("export_json", "export_html"):
             self.buttons[key].state(["!disabled"] if current else ["disabled"])
         self.buttons["analyze"].state(["disabled"] if s.running or not text else ["!disabled"])
         self.buttons["cancel"].state(["!disabled"] if s.running else ["disabled"])
         self.buttons["clean"].state(["!disabled"] if text else ["disabled"])
+
+    def _refresh_panel(self) -> None:
+        """One-line overview: findings with their freshness, and the key used for them."""
+        t, s, result = self.t, self.session, self.session.result
+        if s.running:
+            status = t("state.running")
+        elif result is None:
+            status = t("panel.none")
+        else:
+            status = t("summary.observations", count=len(result.findings))
+            if s.is_stale:
+                status += " " + t("panel.stale")
+        key = ""
+        if result is not None and not s.running:
+            run = result.method(M_WORDPAIR)
+            if result.settings.get("wordpair_demo_key"):
+                key = t("stat.demo_key")
+            elif run is not None and run.status != UNTESTED:
+                key = t("panel.key")
+            else:
+                key = t("panel.no_key")
+        self.panel_status.configure(text=status)
+        self.panel_key.configure(text=key)
 
     # ================================================================ results
     def _render_results(self) -> None:

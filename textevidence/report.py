@@ -15,7 +15,7 @@ from . import APP_NAME, REPORT_SCHEMA, REPORT_SCHEMA_VERSION
 from .i18n import Translator
 from .model import AnalysisResult, Finding, M_STRUCTURE
 from .present import (detail_value_lines, details_text, finding_explanation, finding_title, flag_text,
-                      method_name, outcome_text, part_name, status_text, visible)
+                      method_group, method_name, outcome_text, part_name, status_text, visible)
 
 EXCERPTS_PER_FINDING = 20
 CONTEXT = 40
@@ -143,8 +143,8 @@ def to_json_text(result: AnalysisResult, include_excerpts: bool = False) -> str:
 # ---------------------------------------------------------------- HTML
 
 CSS = """
-:root{--fg:#1d1d1f;--muted:#5b5b60;--bg:#fff;--line:#d9d9de;--accent:#0b5cad;--warn:#8a4b00;--soft:#f4f5f7}
-@media (prefers-color-scheme:dark){:root{--fg:#ececf0;--muted:#a8a8b0;--bg:#16171a;--line:#33343a;--accent:#7cb4ff;--warn:#ffb35c;--soft:#202126}}
+:root{--fg:#1d1d1f;--muted:#5b5b60;--bg:#fff;--line:#d9d9de;--accent:#0b5cad;--warn:#8a4b00;--soft:#f4f5f7;--obs:#2d7a2d}
+@media (prefers-color-scheme:dark){:root{--fg:#ececf0;--muted:#a8a8b0;--bg:#16171a;--line:#33343a;--accent:#7cb4ff;--warn:#ffb35c;--soft:#202126;--obs:#5fce5f}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif}
 main{max-width:1040px;margin:0 auto;padding:24px 16px 64px}h1{font-size:1.6rem;margin:0 0 4px}h2{font-size:1.15rem;margin:32px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
 .meta{color:var(--muted);font-size:.9rem}.box{background:var(--soft);border-left:4px solid var(--accent);padding:10px 14px;margin:12px 0}
@@ -152,6 +152,7 @@ main{max-width:1040px;margin:0 auto;padding:24px 16px 64px}h1{font-size:1.6rem;m
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--soft)}
 td.num{text-align:right;font-variant-numeric:tabular-nums}code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;word-break:break-all}
 .excerpt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;white-space:pre-wrap}.excerpt mark{background:#ffe08a;color:#000}
+.m-observation td:first-child{border-left:4px solid var(--obs)}.m-keyed td:first-child{border-left:4px solid var(--warn)}.m-provider td:first-child{border-left:4px solid var(--muted)}
 .wrap{overflow-x:auto}ul{padding-left:20px}
 """
 
@@ -178,6 +179,17 @@ def render_html(result: AnalysisResult, t: Translator, include_excerpts: bool = 
         w(f"<li>{e(t(key))}</li>")
     if result.settings.get("wordpair_demo_key"):
         w(f"<li>{e(t('interp.demo_key'))}</li>")
+    for key in ("howtoread.observation", "howtoread.keyed", "howtoread.provider"):
+        w(f"<li>{e(t(key))}</li>")
+    w("</ul></div>")
+
+    # Limitations come before the results so that they are read first.
+    w(f"<h2>{e(t('report.section.limitations'))}</h2><div class='box warn'><ul>")
+    for i in range(1, 5 if doc is not None else 6):
+        w(f"<li>{e(t(f'report.limitations.{i}'))}</li>")
+    if doc is not None:
+        for code in doc.limitations:
+            w(f"<li>{e(t(f'limitation.{code}'))}</li>")
     w("</ul></div>")
 
     w(f"<h2>{e(t('report.section.input'))}</h2><div class='wrap'><table>")
@@ -214,7 +226,7 @@ def render_html(result: AnalysisResult, t: Translator, include_excerpts: bool = 
       f"<th>{e(t('col.details'))}</th></tr>")
     for m in result.methods:
         count = len(result.findings_for(m.method_id))
-        w(f"<tr><td>{e(method_name(t, m.method_id))}<br><code>{e(m.method_id)} · {e(m.method_version)}</code></td>"
+        w(f"<tr class='m-{method_group(m.method_id)}'><td>{e(method_name(t, m.method_id))}<br><code>{e(m.method_id)} · {e(m.method_version)}</code></td>"
           f"<td>{e(status_text(t, m))}</td><td>{e(outcome_text(t, m, count))}</td>"
           f"<td>{e(details_text(t, m))}</td></tr>")
     w(f"</table></div><p class='meta'>{e(t('coverage.note'))} {e(t('coverage.assumption'))}</p>")
@@ -242,13 +254,6 @@ def render_html(result: AnalysisResult, t: Translator, include_excerpts: bool = 
             w(f"<tr><td><code>{e(entry['source'])}</code></td><td>{e(entry['name'])}</td><td>{shown}</td></tr>")
         w("</table></div>")
 
-    w(f"<h2>{e(t('report.section.limitations'))}</h2><ul>")
-    for i in range(1, 5 if doc is not None else 6):
-        w(f"<li>{e(t(f'report.limitations.{i}'))}</li>")
-    if doc is not None:
-        for code in doc.limitations:
-            w(f"<li>{e(t(f'limitation.{code}'))}</li>")
-    w("</ul>")
     w(f"<h2>{e(t('report.section.privacy'))}</h2><div class='box warn'><p>{e(t('report.privacy'))}</p>")
     if include_excerpts:
         w(f"<p>{e(t('report.excerpts_included'))}</p>")

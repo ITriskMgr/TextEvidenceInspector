@@ -32,6 +32,15 @@ def method_name(t: Translator, method_id: str) -> str:
     return t(f"method.{method_id}")
 
 
+def method_group(method_id: str) -> str:
+    """Visual family of a method: observation, keyed or provider."""
+    if method_id in (M_FORMAT, M_DISCLOSURE, M_STRUCTURE):
+        return "observation"
+    if method_id in (M_WORDPAIR, M_SYNTHID):
+        return "keyed"
+    return "provider"
+
+
 def finding_title(t: Translator, f: Finding) -> str:
     base = t(f"finding.{f.code}")
     cp = f.details.get("code_point")

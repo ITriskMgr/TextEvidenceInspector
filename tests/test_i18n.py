@@ -14,9 +14,9 @@ class I18nTests(unittest.TestCase):
     def test_glossary(self):
         en, fr = Translator("en"), Translator("fr-CA")
         self.assertEqual(fr("btn.analyze"), "Analyser le texte")
-        self.assertEqual(en("outcome.signal_detected"), "Signal detected for this key")
-        self.assertEqual(fr("outcome.signal_detected"), "Signal détecté pour cette clé")
-        self.assertEqual(fr("outcome.threshold_not_reached"), "Seuil de détection non atteint")
+        self.assertEqual(en("outcome.signal_detected"), "Signal detected for this key (probabilistic, not conclusive)")
+        self.assertEqual(fr("outcome.signal_detected"), "Signal détecté pour cette clé (probabiliste, non concluant)")
+        self.assertEqual(fr("outcome.threshold_not_reached"), "Seuil de détection non atteint (ne prouve pas une rédaction humaine)")
         self.assertEqual(fr("charname.U+00A0"), "Espace insécable")
         self.assertEqual(fr("interp.authorship"), "Ce résultat ne permet pas de déterminer qui a rédigé le texte.")
 
