@@ -9,7 +9,7 @@
   "python": "3.12.10",
   "tk": 8.6,
   "start_locale": "fr-CA",
-  "finished_at": "2026-12-18T07:48:06+00:00",
+  "finished_at": "2026-12-20T15:52:58+00:00",
   "dialogs_answered": [
     "showwarning",
     "showinfo"
