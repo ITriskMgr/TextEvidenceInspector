@@ -1,0 +1,42 @@
+TEXT EVIDENCE INSPECTOR — GUIDE DE DÉMARRAGE
+
+Tout se déroule sur cet ordinateur. Le texte examiné n’est transmis nulle part, sauf si vous choisissez expressément Importer depuis Google Docs.
+
+1. AJOUTER UN PASSAGE
+• Coller : copiez un texte, puis choisissez Coller (ou tapez directement dans la zone Passage).
+• Ouvrir un texte… : fichiers texte UTF-8 (.txt, .md) et documents Word (.docx), OpenDocument (.odt), Apple Pages (.pages) et PDF (.pdf, couche de texte seulement; aucune reconnaissance optique).
+• Google Drive… : ouvre le sélecteur de fichiers dans votre dossier Google Drive (nécessite Google Drive pour ordinateur). Les fichiers Drive s’ouvrent comme n’importe quel fichier local.
+• Google Docs… : importe un document Google Docs natif à partir de son lien. C’est la seule fonction qui utilise le réseau; elle demande d’abord une confirmation et une connexion Google (configuration initiale : voir docs/GOOGLE_DOCS_SETUP.md).
+• Essayer un exemple : échantillons synthétiques, dont un document Word avec commentaires et modifications suivies.
+Limite : 2 000 000 octets de texte.
+
+2. ANALYSER
+Choisissez Analyser le texte. L’inventaire de mise en forme, la recherche de phrases de divulgation (français et anglais) et, pour les documents, l’examen de la structure s’exécutent toujours. La clé de recherche est facultative : saisissez-la pour exécuter le test WordPair-HMAC-v1. La clé de démonstration publique sert à l’enseignement; n’importe qui peut construire un texte qui y correspond. La clé elle-même n’est jamais enregistrée ni exportée.
+
+Si vous modifiez le passage ou un paramètre, les résultats deviennent « périmés » : le surlignage et l’exportation sont désactivés jusqu’à la prochaine analyse.
+
+3. EXAMINER
+• Constats : regroupés par méthode. Sélectionnez une observation pour lire son explication, les indices de contexte et les autres explications possibles; l’occurrence exacte est surlignée dans le passage. Les touches fléchées permettent de passer d’une ligne à l’autre.
+• Caractères : caractères invisibles et inhabituels, par point de code.
+• Document : parties (corps, en-têtes, notes, commentaires, suppressions suivies…) et métadonnées. Dans le passage, le texte hors du corps du document a un fond gris.
+• Couverture : les tests exécutés, non exécutés ou non disponibles. « Données insuffisantes » diffère de « Seuil de détection non atteint ». Les vérifications auprès des fournisseurs (OpenAI, Anthropic, Google) ne sont pas offertes dans cette version et n’ont aucun score.
+• Sommaire : une vue d’ensemble avec les règles d’interprétation.
+
+4. EXPORTER
+Exporter JSON… ou Exporter HTML… enregistre le résultat en cours. L’application demande s’il faut inclure des extraits du texte, le nom du fichier et les noms des personnes trouvés dans le document. Par défaut, les rapports ne contiennent que des nombres, des positions, des empreintes et le détail des méthodes. Même une empreinte peut permettre d’identifier un document.
+
+5. NETTOYER UNE COPIE
+Nettoyer une copie… produit une copie assainie et un journal : caractères invisibles et de commande servant à cacher ou à faire passer du texte, lettres sosies, espaces inhabituelles, normalisation Unicode et, pour les documents, parties hors du corps. L’original n’est jamais modifié. Les déclarations sur la façon dont un texte a été produit ne sont jamais retirées, et les filigranes statistiques ne sont pas touchés.
+
+COMMENT LIRE LES RÉSULTATS
+• Ces résultats ne permettent pas de déterminer qui a rédigé le texte.
+• Un passage sans marque détectée peut tout de même avoir été généré par une machine.
+• Les espaces insécables relèvent de la typographie française normale et ne constituent pas un indice d’IA.
+• Une phrase de divulgation peut être une citation, une dénégation ou un exemple : lisez-la dans son contexte.
+• Chaque constat porte uniquement sur le passage et la méthode indiqués. L’outil ne produit ni pourcentage global, ni jugement d’inconduite, ni identification de fournisseur.
+
+LANGUE
+Utilisez le sélecteur English / Français en haut à droite ou le menu Langue. Le changement conserve le passage et les résultats; les nombres, positions et empreintes restent identiques.
+
+CLAVIER
+⌘/Ctrl+O ouvrir · ⌘/Ctrl+Maj+O Google Drive · ⌘/Ctrl+Retour analyser · Échap annuler · ⌘/Ctrl+E exporter JSON · ⌘/Ctrl+Maj+E exporter HTML · ⌘/Ctrl+K nettoyer une copie · ⌘/Ctrl+1…5 onglets · Ctrl+Tab quitter l’éditeur du passage · F1 ce guide.

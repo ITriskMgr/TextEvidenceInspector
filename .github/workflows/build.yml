@@ -1,0 +1,93 @@
+name: build
+
+# Native builds and installed-app smoke tests. Produces unsigned internal artifacts unless signing
+# secrets are configured. Never publishes a release.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false        # one unavailable environment must not hide the other results
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]   # macos-latest is Apple Silicon; macos-14 was retired
+        python: ["3.9", "3.12"]
+        exclude:
+          # setup-python has no Python 3.9 build for the Ubuntu image behind ubuntu-latest (26.04);
+          # 3.9 is the minimum runtime, so it is tested on the newest Ubuntu that still has it.
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python: "3.9"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest -v
+
+  macos-arm64:
+    needs: tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        env:
+          PYTHON: python3
+        run: packaging/macos/build.sh
+      - name: Installed-app self-test (en, fr-CA)
+        run: |
+          MNT=$(hdiutil attach -nobrowse -readonly packaging/out/macos/*.dmg | tail -1 | cut -f3-)
+          mkdir -p "$RUNNER_TEMP/Applications" && ditto "$MNT/Text Evidence Inspector.app" "$RUNNER_TEMP/Applications/Text Evidence Inspector.app"
+          hdiutil detach "$MNT"
+          for L in en fr-CA; do
+            open -W -n "$RUNNER_TEMP/Applications/Text Evidence Inspector.app" --args --self-test "$PWD/packaging/out/macos/selftest-$L" --lang $L
+            python3 -c "import json,sys; d=json.load(open('packaging/out/macos/selftest-$L/selftest-result.json')); print(d['passed']); sys.exit(0 if d['passed'] else 1)"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64
+          path: |
+            packaging/out/macos/*.dmg
+            packaging/out/macos/SHA256SUMS
+            packaging/out/macos/manifest.json
+            packaging/out/macos/selftest-*/
+
+  windows-x64:
+    needs: tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build
+        env:
+          PYTHON: python
+        run: powershell -ExecutionPolicy Bypass -File packaging\windows\build.ps1
+      - name: Installed-app smoke test
+        run: |
+          $setup = Get-ChildItem packaging\out\windows\*-setup.exe | Select-Object -First 1
+          powershell -ExecutionPolicy Bypass -File packaging\windows\smoke.ps1 -Setup $setup.FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: |
+            packaging/out/windows/*-setup.exe
+            packaging/out/windows/SHA256SUMS
+            packaging/out/windows/manifest.json
+            packaging/out/windows/smoke/

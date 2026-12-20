@@ -1,0 +1,51 @@
+{
+  "version": "0.1.0",
+  "text_sha256": "f3190478ec297524c8b873d5bb04e93b046b2f898eb4c7810b89dcb2991aa0d1",
+  "word_units": 12,
+  "format_observations": {
+    "U+FEFF ZERO WIDTH NO-BREAK SPACE": {
+      "count": 1,
+      "first_offsets": [
+        0
+      ]
+    },
+    "U+00A0 NO-BREAK SPACE": {
+      "count": 1,
+      "first_offsets": [
+        6
+      ]
+    },
+    "U+202F NARROW NO-BREAK SPACE": {
+      "count": 1,
+      "first_offsets": [
+        12
+      ]
+    },
+    "U+200B ZERO WIDTH SPACE": {
+      "count": 1,
+      "first_offsets": [
+        67
+      ]
+    }
+  },
+  "disclosure_matches": [
+    {
+      "phrase": "Généré par Claude",
+      "offset": 15
+    },
+    {
+      "phrase": "as an AI language model",
+      "offset": 36
+    }
+  ],
+  "disclosure_count": 2,
+  "interpretation": "Formatting has ordinary editorial and linguistic uses. Disclosure phrases may be quoted. Authorship is undetermined.",
+  "production_detectors": {
+    "OpenAI textGrain": "untested",
+    "Claude": "untested",
+    "Gemini": "untested"
+  },
+  "local_word_pair_test": {
+    "status": "untested"
+  }
+}

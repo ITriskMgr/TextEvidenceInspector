@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "text_sha256": "e2bf4beb8b9267fc2af7b0e71ed3770acf2e6b2f9135629b4fdf54ada8278637",
+  "word_units": 251,
+  "format_observations": {},
+  "disclosure_matches": [],
+  "disclosure_count": 0,
+  "interpretation": "Formatting has ordinary editorial and linguistic uses. Disclosure phrases may be quoted. Authorship is undetermined.",
+  "production_detectors": {
+    "OpenAI textGrain": "untested",
+    "Claude": "untested",
+    "Gemini": "untested"
+  },
+  "local_word_pair_test": {
+    "status": "untested"
+  }
+}

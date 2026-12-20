@@ -1,0 +1,139 @@
+{
+  "self_test": "text-evidence-inspector-desktop-smoke",
+  "passed": true,
+  "version": "0.2.0",
+  "frozen": true,
+  "executable": "TextEvidenceInspector",
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.12.3",
+  "tk": 8.6,
+  "start_locale": "fr-CA",
+  "finished_at": "2026-12-19T09:54:02+01:00",
+  "dialogs_answered": [
+    "showwarning",
+    "showinfo"
+  ],
+  "checks": [
+    {
+      "check": "window_title",
+      "passed": true,
+      "detail": "Text Evidence Inspector"
+    },
+    {
+      "check": "marked_example_signal",
+      "passed": true,
+      "detail": "{'distinct_pairs': 238, 'green_pairs': 238, 'log10_tail_upper_bound': -51.681043346486966, 'statistic_type': 'one_sided_hoeffding_upper_bound'}"
+    },
+    {
+      "check": "export_enabled_when_current",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "control_example_below_threshold",
+      "passed": true,
+      "detail": "{'distinct_pairs': 246, 'green_pairs': 123, 'log10_tail_upper_bound': 0.0, 'statistic_type': 'one_sided_hoeffding_upper_bound'}"
+    },
+    {
+      "check": "mixed_analyzed",
+      "passed": true,
+      "detail": "12"
+    },
+    {
+      "check": "highlight_exact_all_occurrences",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "highlight_after_emoji_tested",
+      "passed": true,
+      "detail": "10"
+    },
+    {
+      "check": "finding_selection_highlights",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "detail_panel_filled",
+      "passed": true,
+      "detail": "Espace insécable (U+00A0)\nMéthode : Mise en forme et caractè"
+    },
+    {
+      "check": "locale_switched",
+      "passed": true,
+      "detail": "Findings"
+    },
+    {
+      "check": "result_preserved_after_switch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "json_export",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "html_export_same_result",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "html_has_no_script",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no_key_in_exports",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "edit_marks_stale",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "stale_export_refused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "stale_highlight_disabled",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "edit_during_analysis_discarded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "docx_structure",
+      "passed": true,
+      "detail": "['char.space_variant', 'char.zero_width_space', 'disclosure.creation', 'disclosure.operation', 'doc.ai_metadata_mention', 'doc.comment', 'doc.comment_anchor', 'doc.hidden_text', 'doc.revision_save_ids', 'doc.track_changes_enabled', 'doc.tracked_deletion', 'doc.tracked_insertion']"
+    },
+    {
+      "check": "docx_comment_disclosure_highlight",
+      "passed": true,
+      "detail": "('part:comments',)"
+    },
+    {
+      "check": "cleaner_saves_copy_and_log",
+      "passed": true,
+      "detail": "{'homoglyph': 1, 'invisible': 1, 'normalization': 1}"
+    },
+    {
+      "check": "cleaner_keeps_disclosures",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "original_passage_unchanged",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

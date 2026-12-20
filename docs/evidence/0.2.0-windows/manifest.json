@@ -1,0 +1,13 @@
+﻿{
+    "artifact":  "TextEvidenceInspector-0.2.0-windows-x64-setup.exe",
+    "sha256":  "e10d206f5a8c2f0e8c15bcc0b40f80ae69e982836fc139005627edaf6681e9fe",
+    "bytes":  11241019,
+    "version":  "0.2.0",
+    "architecture":  "AMD64",
+    "git_commit":  "566f05e575199e45415aba78fc5622c7776a14ef",
+    "built_at":  "2026-12-18T07:47:51.0498935+00:00",
+    "windows":  "Microsoft Windows NT 10.0.26100.0",
+    "python":  "3.12.10",
+    "pyinstaller":  "6.22.3",
+    "signed_authenticode":  false
+}
